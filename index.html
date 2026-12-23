@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Видеокурс · HTML, CSS и анимации</title>
+<style>
+:root{
+  --bg:#131518; --bg-soft:#181b1f; --panel:#1e2228; --panel-2:#262b33;
+  --line:#30363f; --line-2:#3d444f; --text:#e8eaed; --muted:#9aa3ae; --dim:#6f7884;
+  --accent:#e3a857; --accent-2:#ffb454; --accent-soft:rgba(227,168,87,.14);
+  --ok:#57c08a; --bad:#e06262;
+  --mono:Consolas,"Courier New",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  font-family:var(--sans);color:var(--text);line-height:1.5;
+  background:var(--bg);
+  background-image:radial-gradient(1100px 480px at 50% -220px,rgba(227,168,87,.08),transparent 62%);
+  background-repeat:no-repeat;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+::selection{background:rgba(227,168,87,.35)}
+code{font-family:var(--mono);background:#15181c;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em;color:#f0c27d}
+a{color:var(--accent-2)}
+
+/* ---------- ШАПКА ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;
+  height:66px;padding:0 24px;background:rgba(19,21,24,.88);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-logo{
+  width:36px;height:36px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2d333c,#1b1f24);border:1px solid var(--line-2);color:var(--accent);
+}
+.brand-title{font-weight:700;font-size:16px;line-height:1.1;letter-spacing:.2px;white-space:nowrap}
+.brand-sub{font-size:11px;color:var(--muted);white-space:nowrap;margin-top:2px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-left:10px}
+.tab-btn{padding:8px 18px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;transition:.18s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:var(--panel-2);color:#fff;box-shadow:inset 0 0 0 1px var(--line-2)}
+.music{display:flex;align-items:center;gap:8px;margin-left:auto}
+.track-name{font-size:12px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-next{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--muted);display:grid;place-items:center;font-size:13px;transition:.18s}
+.music-next:hover{border-color:var(--accent);color:var(--accent)}
+.music-toggle{
+  display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line-2);background:var(--panel-2);font-weight:600;font-size:14px;
+  white-space:nowrap;transition:.2s;
+}
+.music-toggle:hover{border-color:var(--accent);color:#fff}
+.music-toggle.playing{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{display:block;width:3px;height:5px;background:currentColor;border-radius:2px;opacity:.6}
+.eq i:nth-child(2){height:11px}
+.eq i:nth-child(3){height:7px}
+.music-toggle.playing .eq i{opacity:1;animation:eq .9s ease-in-out infinite}
+.music-toggle.playing .eq i:nth-child(2){animation-delay:-.3s}
+.music-toggle.playing .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
+/* ---------- ОБЩЕЕ ---------- */
+main{flex:1}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .3s ease}
+.inner{max-width:1240px;margin:0 auto;padding:0 24px 64px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;
+  border:1px solid var(--line-2);background:var(--panel-2);font-weight:600;font-size:14px;color:var(--text);
+  transition:.18s;white-space:nowrap;
+}
+.btn:hover:not(:disabled){border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#e9b364,#d39641);border-color:transparent;color:#1a1408}
+.btn.primary:hover:not(:disabled){filter:brightness(1.07);color:#1a1408}
+.btn.ghost{background:transparent}
+.btn.mini{padding:7px 12px;font-size:13px;border-radius:9px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--muted);display:grid;place-items:center;font-size:15px;transition:.18s;flex:0 0 auto}
+.icon-btn:hover{border-color:var(--accent);color:#fff}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;overflow:hidden;margin:28px 0 26px;padding:36px 40px;
+  border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(135deg,#20242b 0%,#181b1f 58%,#1d1a16 100%);
+}
+.hero::after{content:"";position:absolute;right:-120px;top:-150px;width:440px;height:440px;border-radius:50%;
+  background:radial-gradient(circle,rgba(227,168,87,.18),transparent 65%);pointer-events:none}
+.hero-kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.hero h1{margin:8px 0 10px;font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.3px}
+.hero p.lead{margin:0;max-width:640px;color:#b9c1ca;font-size:15.5px}
+.hero-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{min-width:118px;padding:12px 16px;border-radius:14px;background:rgba(19,21,24,.55);border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;line-height:1.15;font-weight:700}
+.stat span{font-size:12px;color:var(--muted)}
+.hero-progress{flex:1;min-width:220px;max-width:420px}
+.hero-progress .bar{height:8px;margin-top:0}
+.hero-progress small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.hero .btn.primary{padding:12px 20px;max-width:100%;white-space:normal;text-align:left;line-height:1.3}
+@media (max-width:760px){
+  .hero{padding:26px 22px}
+  .hero .btn.primary{width:100%;justify-content:flex-start}
+}
+
+/* ---------- КУРСЫ ---------- */
+.courses{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.course-card{
+  position:relative;text-align:left;padding:18px 20px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--line);transition:.2s;overflow:hidden;color:var(--text);
+}
+.course-card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.course-card.active{border-color:var(--accent);background:linear-gradient(180deg,rgba(227,168,87,.11),rgba(227,168,87,.02)),var(--panel)}
+.course-num{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.course-name{font-size:20px;font-weight:700;margin:4px 0 2px}
+.course-sub{font-size:13px;color:var(--muted)}
+.course-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:14px}
+.bar{height:6px;background:#2b3038;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,#c98f3f,#efc07a);border-radius:99px;transition:width .4s}
+.course-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 2px 16px}
+.course-head h2{margin:4px 0 0;font-size:24px;letter-spacing:-.2px}
+.course-count{font-size:13px;color:var(--muted);white-space:nowrap}
+
+/* ---------- УРОКИ ---------- */
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.lesson{
+  display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:.18s;color:var(--text);
+}
+.lesson:hover{border-color:var(--accent);background:var(--panel-2);transform:translateY(-2px)}
+.lesson-num{
+  flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);
+  display:grid;place-items:center;font:700 15px/1 var(--mono);color:#cfd5dc;transition:.18s;
+}
+.lesson:hover .lesson-num{color:var(--accent);border-color:rgba(227,168,87,.5)}
+.lesson-info{min-width:0;flex:1;display:block}
+.lesson-kicker{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.lesson-title{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:14.5px;font-weight:600;margin-top:2px;line-height:1.35;
+}
+.lesson.done .lesson-num{background:rgba(87,192,138,.14);border-color:rgba(87,192,138,.45);color:var(--ok)}
+.lesson-check{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-2);flex:0 0 auto;
+  display:grid;place-items:center;font-size:12px;font-weight:700;color:transparent;transition:.18s;
+}
+.lesson.done .lesson-check{background:var(--ok);border-color:var(--ok);color:#0f1a14}
+.badge-hw{
+  display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:1px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid rgba(227,168,87,.35);letter-spacing:.04em;
+}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line-2);border-radius:14px}
+
+/* ---------- ПЛЕЕР ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(8,9,11,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.player-box{
+  position:relative;width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;
+  background:var(--bg-soft);border:1px solid var(--line-2);border-radius:18px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .22s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.player-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.player-course{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.player-title{font-size:18px;font-weight:700;margin-top:2px;line-height:1.3}
+.player-video{position:relative;background:#000}
+.player-video video{display:block;width:100%;max-height:66vh;aspect-ratio:16/9;background:#000}
+.video-error{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:rgba(10,11,13,.92);color:#f0d2d2;font-size:15px;line-height:1.5;
+}
+.video-error.show{display:flex}
+.player-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.player-foot .btn.ok{background:rgba(87,192,138,.16);border-color:rgba(87,192,138,.5);color:var(--ok)}
+.player-foot .btn.ok:hover{border-color:var(--ok);color:#8fe0b4}
+
+/* ---------- ПРОВЕРКА ЗНАНИЙ ---------- */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13.5px;color:var(--muted);transition:.18s}
+.pill span{font-weight:400;color:var(--dim);margin-left:4px}
+.pill:hover{border-color:var(--line-2);color:var(--text)}
+.pill.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pill.active span{color:#c8a878}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:22px}
+.seg button{padding:9px 18px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;transition:.18s}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--panel-2);color:#fff;box-shadow:inset 0 0 0 1px var(--line-2)}
+
+.quiz-card{max-width:840px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 30px}
+.quiz-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.q-text{font-size:20px;font-weight:700;margin:20px 0 18px;line-height:1.4}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;border-radius:12px;
+  border:1px solid var(--line-2);background:var(--bg-soft);font-size:15px;transition:.15s;color:var(--text);
+}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--panel-2)}
+.opt .key{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--panel-2);display:grid;place-items:center;font:700 12px var(--mono);color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:rgba(87,192,138,.10)}
+.opt.correct .key{background:var(--ok);color:#0f1a14}
+.opt.wrong{border-color:var(--bad);background:rgba(224,98,98,.10)}
+.opt.wrong .key{background:var(--bad);color:#1c0d0d}
+.opt.dim{opacity:.45}
+.explain{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg-soft);border-left:3px solid var(--accent);font-size:14.5px;color:#cfd5dc}
+.explain b{color:var(--text)}
+.quiz-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.intro{text-align:center;padding:44px 30px}
+.intro .big-ico{font-size:42px;line-height:1}
+.intro h2{margin:14px 0 8px;font-size:24px}
+.intro p{margin:0 auto;max-width:520px;color:var(--muted);font-size:15px}
+.intro .best{display:inline-block;margin-top:16px;padding:7px 14px;border-radius:999px;background:var(--accent-soft);border:1px solid rgba(227,168,87,.35);color:var(--accent);font-size:13px;font-weight:600}
+.intro .btn{margin-top:22px}
+.result{text-align:center;padding:36px 24px}
+.result .score{font-size:54px;font-weight:800;line-height:1;letter-spacing:-1px}
+.result .score small{font-size:22px;color:var(--muted);font-weight:600}
+.result .pct{margin-top:8px;color:var(--accent);font-weight:700;font-size:16px}
+.result h3{margin:16px 0 6px;font-size:21px}
+.result p{margin:0;color:var(--muted)}
+.result .quiz-foot{justify-content:center}
+
+/* ---------- ПРАКТИКА ---------- */
+.prac-area{max-width:1240px}
+.task-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  min-width:38px;height:38px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  font:700 13px var(--mono);color:var(--muted);display:grid;place-items:center;transition:.15s;
+}
+.chip:hover{border-color:var(--line-2);color:#fff}
+.chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.chip.solved{background:rgba(87,192,138,.14);border-color:rgba(87,192,138,.45);color:var(--ok)}
+.chip.solved.active{box-shadow:0 0 0 2px rgba(227,168,87,.55)}
+.prac-count{font-size:13.5px;color:var(--muted)}
+.prac-count b{color:var(--text)}
+.task-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+.task-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:6px}
+.task-kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.task-title{font-size:22px;font-weight:700;margin:4px 0 0;line-height:1.25}
+.task-actions{display:flex;gap:8px;flex-wrap:wrap}
+.task-desc{color:#c3cad2;font-size:15px;max-width:960px;margin:10px 0 16px}
+.reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.req{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--line);font-size:13.5px;color:#c3cad2;transition:.2s}
+.req .st{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;border:1.5px solid var(--line-2);color:var(--dim);margin-top:1px;font-family:var(--mono)}
+.req.ok{border-color:rgba(87,192,138,.45);color:#d9f2e4}
+.req.ok .st{background:var(--ok);border-color:var(--ok);color:#0f1a14}
+.req.fail{border-color:rgba(224,98,98,.5);color:#f3d6d6}
+.req.fail .st{background:var(--bad);border-color:var(--bad);color:#1c0d0d}
+.note{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:var(--bg-soft);border:1px dashed var(--line-2);font-size:14px;color:#c3cad2;display:none}
+.note.show{display:block}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg-soft);display:flex;flex-direction:column;min-width:0}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+.dots{display:flex;gap:6px;margin-right:6px}
+.dots i{display:block;width:9px;height:9px;border-radius:50%;background:#3a414b}
+.dots i:nth-child(1){background:#c98f3f}
+.editor{display:flex;height:420px;background:#14171a}
+.gutter{
+  flex:0 0 auto;min-width:42px;padding:14px 8px 14px 10px;text-align:right;overflow:hidden;
+  font:13px/1.6 var(--mono);color:#4d5560;background:#121417;border-right:1px solid var(--line);
+  user-select:none;-webkit-user-select:none;white-space:pre;
+}
+.editor textarea{
+  flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;
+  color:#e3e7ec;padding:14px 14px 14px 12px;font:13px/1.6 var(--mono);tab-size:2;white-space:pre;overflow:auto;
+}
+.pane-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.kbd-hint{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.preview{display:block;width:100%;height:474px;border:0;background:#fff}
+.verdict{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14.5px}
+.verdict.ok{display:block;background:rgba(87,192,138,.12);border:1px solid rgba(87,192,138,.45);color:var(--ok)}
+.verdict.fail{display:block;background:rgba(227,168,87,.08);border:1px solid rgba(227,168,87,.35);color:#e9c58c}
+.task-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+
+.site-footer{border-top:1px solid var(--line);padding:20px 24px;text-align:center;font-size:13px;color:var(--dim)}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width:1080px){
+  .work{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .courses{grid-template-columns:1fr}
+  .brand-sub{display:none}
+  .track-name{display:none}
+}
+@media (max-width:720px){
+  .topbar{flex-wrap:wrap;height:auto;gap:8px 10px;padding:10px 12px}
+  .brand-title{font-size:15px}
+  .brand-logo{width:32px;height:32px}
+  .tabs{order:3;width:100%;margin-left:0}
+  .tab-btn{flex:1;padding:8px 12px;font-size:13px}
+  .music-toggle{padding:8px 12px;font-size:13px;gap:8px}
+  .music-next{display:none}
+  .inner{padding:0 14px 48px}
+  .quiz-card,.task-card{padding:20px 16px}
+  .player-foot{justify-content:center}
+  .player-box{border-radius:14px}
+  .modal{padding:10px}
+  .task-actions{width:100%}
+  .task-actions .btn{flex:1}
+  .task-bar{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 4.5v15l14-7.5-14-7.5Z" fill="currentColor"/></svg>
+    </span>
+    <div>
+      <div class="brand-title">Видеокурс</div>
+      <div class="brand-sub">HTML · CSS · Анимации</div>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Разделы">
+    <button class="tab-btn active" data-view="lessons">Уроки</button>
+    <button class="tab-btn" data-view="quiz">Проверка знаний</button>
+  </nav>
+
+  <div class="music" id="musicBox">
+    <span class="track-name" id="trackName"></span>
+    <button class="music-next" id="musicNext" title="Следующий трек" aria-label="Следующий трек">⏭</button>
+    <button class="music-toggle" id="musicToggle" title="Включить или выключить музыку">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="musicLabel">Включить музыку</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= УРОКИ ================= -->
+  <section id="view-lessons" class="view active">
+    <div class="inner">
+      <div class="hero">
+        <div class="hero-kicker">Онлайн-курс по вёрстке</div>
+        <h1>Уроки HTML, CSS и анимаций</h1>
+        <p class="lead">Три курса по порядку: основы HTML и CSS, вёрстка сайта-портфолио, трансформации и анимации. Смотри видео, отмечай пройденное и проверяй знания на практике.</p>
+        <div class="hero-row">
+          <div class="hero-stats">
+            <div class="stat"><b id="statTotal">0</b><span>уроков всего</span></div>
+            <div class="stat"><b id="statDone">0</b><span>просмотрено</span></div>
+            <div class="stat"><b id="statPct">0%</b><span>прогресс</span></div>
+          </div>
+          <div class="hero-progress">
+            <div class="bar"><i id="heroBarFill" style="width:0%"></i></div>
+            <small>Прогресс сохраняется в этом браузере</small>
+          </div>
+          <button class="btn primary" id="continueBtn" hidden>▶ Продолжить</button>
+        </div>
+      </div>
+
+      <div class="courses" id="courseCards"></div>
+
+      <div class="course-head" id="courseHead"></div>
+      <div class="lessons" id="lessonsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= ПРОВЕРКА ЗНАНИЙ ================= -->
+  <section id="view-quiz" class="view">
+    <div class="inner">
+      <div class="hero">
+        <div class="hero-kicker">Проверка знаний</div>
+        <h1>Проверь, что всё понял</h1>
+        <p class="lead">Пройди тест по теории и выполни практические задания: код пишется прямо на странице, а результат сразу отображается и проверяется.</p>
+      </div>
+
+      <div class="pills" id="quizPills"></div>
+
+      <div class="seg" role="tablist">
+        <button class="active" data-qmode="theory">📝 Тест по теории</button>
+        <button data-qmode="code">💻 Практика: пишем код</button>
+      </div>
+
+      <div id="quizTheory"></div>
+      <div id="pracArea" class="prac-area" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  Видеокурс · всё лежит в одной папке <code>какашка</code>: сайт, видео и музыка · для переноса на другой компьютер просто скопируй всю папку
+</footer>
+
+<!-- ================= ПЛЕЕР ================= -->
+<div class="modal" id="player" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="player-box" role="dialog" aria-modal="true">
+    <div class="player-head">
+      <div>
+        <div class="player-course" id="pCourse"></div>
+        <div class="player-title" id="pTitle"></div>
+      </div>
+      <button class="icon-btn" data-close title="Закрыть (Esc)" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="player-video">
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="video-error" id="videoError">Не удалось загрузить видео.<br>Проверь, что папки «первое», «второе» и «третье» лежат рядом с файлом какашка.html.</div>
+    </div>
+    <div class="player-foot">
+      <button class="btn" id="pPrev">← Предыдущий</button>
+      <button class="btn ok" id="pWatched">✓ Отметить просмотренным</button>
+      <button class="btn primary" id="pNext">Следующий →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ==================== ДАННЫЕ ==================== */
+const COURSES = [{"key":"first","num":1,"name":"Первое","subtitle":"Основы HTML и CSS","lessons":[{"n":1,"src":1,"title":"Введение","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/1.%20%D0%92%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5/1.%20%D0%92%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.mp4"},{"n":2,"src":2,"title":"Установка редактора кода","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/2.%20%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0%20%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%82%D0%BE%D1%80%D0%B0%20%D0%BA%D0%BE%D0%B4%D0%B0/2.%20%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0%20%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%82%D0%BE%D1%80%D0%B0%20%D0%BA%D0%BE%D0%B4%D0%B0.mp4"},{"n":3,"src":3,"title":"HTML теги (теория)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/3.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20(%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F)/3.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20(%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F).mp4"},{"n":4,"src":4,"title":"Создание скелета HTML документа","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/4.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%81%D0%BA%D0%B5%D0%BB%D0%B5%D1%82%D0%B0%20HTML%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0/4.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%81%D0%BA%D0%B5%D0%BB%D0%B5%D1%82%D0%B0%20HTML%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0.mp4"},{"n":5,"src":5,"title":"HTML теги форматирования текста","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/5.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0/5.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0.mp4"},{"n":6,"src":6,"title":"CSS селекторы и свойства (теория)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/6.%20CSS%20%D1%81%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%8B%20%D0%B8%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20(%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F)/6.%20CSS%20%D1%81%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%8B%20%D0%B8%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20(%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F).mp4"},{"n":7,"src":7,"title":"Свойства для стилизации текста","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/7.%20%D0%A1%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%81%D1%82%D0%B8%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/7.%20%D0%A1%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%81%D1%82%D0%B8%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%B0.mp4"},{"n":8,"src":8,"title":"Инструменты разработчика - DevTools","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/8.%20%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0%20-%20DevTools/8.%20%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0%20-%20DevTools.mp4"},{"n":9,"src":9,"title":"Изображения и ссылки (img, a)","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/9.%20%D0%98%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8%20(img%2C%20a)%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/9.%20%D0%98%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8%20(img%2C%20a).mp4"},{"n":10,"src":10,"title":"Растровая и векторная графика, форматы изображений","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/10.%20%D0%A0%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B8%20%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0%2C%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D1%8B%20%D0%B8%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B9/10.%20%D0%A0%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B8%20%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0%2C%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D1%8B%20%D0%B8%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B9.mp4"},{"n":11,"src":11,"title":"HTML Таблицы (table, tr, td, th, tbody и др.)","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/11.%20HTML%20%D0%A2%D0%B0%D0%B1%D0%BB%D0%B8%D1%86%D1%8B%20(table%2C%20tr%2C%20td%2C%20th%2C%20tbody%20%D0%B8%20%D0%B4%D1%80.)%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/11.%20HTML%20%D0%A2%D0%B0%D0%B1%D0%BB%D0%B8%D1%86%D1%8B%20(table%2C%20tr%2C%20td%2C%20th%2C%20tbody%20%D0%B8%20%D0%B4%D1%80.).mp4"},{"n":12,"src":12,"title":"Блочные и строчные элементы (div, span)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/12.%20%D0%91%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B8%20%D1%81%D1%82%D1%80%D0%BE%D1%87%D0%BD%D1%8B%D0%B5%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D1%8B%20(div%2C%20span)/12.%20%D0%91%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B8%20%D1%81%D1%82%D1%80%D0%BE%D1%87%D0%BD%D1%8B%D0%B5%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D1%8B%20(div%2C%20span).mp4"},{"n":13,"src":13,"title":"Работа с фоном. Часть 1","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/13.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D1%84%D0%BE%D0%BD%D0%BE%D0%BC.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%201/13.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D1%84%D0%BE%D0%BD%D0%BE%D0%BC.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%201.mp4"},{"n":14,"src":14,"title":"Работа с фоном. Часть 2","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/14.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D1%84%D0%BE%D0%BD%D0%BE%D0%BC.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%202%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/14.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D1%84%D0%BE%D0%BD%D0%BE%D0%BC.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%202.mp4"},{"n":15,"src":15,"title":"Справочники","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/15.%20%D0%A1%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8/15.%20%D0%A1%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B8.mp4"},{"n":16,"src":16,"title":"Наименование классов","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/16.%20%D0%9D%D0%B0%D0%B8%D0%BC%D0%B5%D0%BD%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D0%BE%D0%B2/16.%20%D0%9D%D0%B0%D0%B8%D0%BC%D0%B5%D0%BD%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D0%BE%D0%B2.mp4"},{"n":17,"src":17,"title":"Создание простой HTML страницы","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/17.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%B9%20HTML%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B/17.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%B9%20HTML%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B.mp4"},{"n":18,"src":18,"title":"HTML формы","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/18.%20HTML%20%D1%84%D0%BE%D1%80%D0%BC%D1%8B%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/18.%20HTML%20%D1%84%D0%BE%D1%80%D0%BC%D1%8B%20(form%2C%20input%2C%20textarea%2C%20button).mp4"},{"n":19,"src":19,"title":"Псевдоклассы","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/19.%20%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B/19.%20%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B.mp4"},{"n":20,"src":20,"title":"Границы (border, outline)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/20.%20%D0%93%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20(border%2C%20outline)/20.%20%D0%93%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20(border%2C%20outline).mp4"},{"n":21,"src":21,"title":"Создание формы регистрации","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/21.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%84%D0%BE%D1%80%D0%BC%D1%8B%20%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D0%B8/21.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%84%D0%BE%D1%80%D0%BC%D1%8B%20%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D0%B8.mp4"},{"n":22,"src":22,"title":"Позиционирование","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/22.%20%D0%9F%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5/22.%20%D0%9F%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.mp4"},{"n":23,"src":23,"title":"Позиционирование (практика)","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/23.%20%D0%9F%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20(%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0)%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/23.%20%D0%9F%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20(%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0).mp4"},{"n":24,"src":24,"title":"Псевдоэлементы","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/24.%20%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/%5Bopenssource.org%5D%20%5Bopenssource.bz%5D%2024.%20%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D1%8B%20(before%2C%20after%2C%20first-letter%2C%20first-line).mp4"},{"n":25,"src":25,"title":"HTML5 теги","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/25.%20HTML5%20%D1%82%D0%B5%D0%B3%D0%B8/25.%20HTML5%20%D1%82%D0%B5%D0%B3%D0%B8%20(header%2C%20nav%2C%20footer%2C%20article%20%D0%B8%20%D0%B4%D1%80.).mp4"},{"n":26,"src":26,"title":"CSS3 свойства","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/26.%20CSS3%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0/26.%20CSS3%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0.mp4"},{"n":27,"src":27,"title":"Основы flexbox","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/27.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20flexbox%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/27.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20flexbox.mp4"},{"n":28,"src":28,"title":"Доработка страницы","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/28.%20%D0%94%D0%BE%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B/28.%20%D0%94%D0%BE%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20(HTML5%2C%20CSS3%2C%20flexbox).mp4"},{"n":29,"src":29,"title":"Селекторы, псевдоклассы","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/29.%20%D0%A1%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%8B%2C%20%D0%BF%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/29.%20%D0%A1%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%8B%2C%20%D0%BF%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B.mp4"},{"n":30,"src":30,"title":"Приоритеты селекторов","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/30.%20%D0%9F%D1%80%D0%B8%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D1%82%D1%8B%20%D1%81%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BE%D0%B2/30.%20%D0%9F%D1%80%D0%B8%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D1%82%D1%8B%20%D1%81%D0%B5%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BE%D0%B2.mp4"},{"n":31,"src":31,"title":"Единицы измерения (em, rem)","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/31.%20%D0%95%D0%B4%D0%B8%D0%BD%D0%B8%D1%86%D1%8B%20%D0%B8%D0%B7%D0%BC%D0%B5%D1%80%D0%B5%D0%BD%D0%B8%D1%8F%20(em%2C%20rem)%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/31.%20%D0%95%D0%B4%D0%B8%D0%BD%D0%B8%D1%86%D1%8B%20%D0%B8%D0%B7%D0%BC%D0%B5%D1%80%D0%B5%D0%BD%D0%B8%D1%8F%20(em%2C%20rem).mp4"},{"n":32,"src":32,"title":"HTML теги (abbr, code, cite, blockquote и др.)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/32.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20(abbr%2C%20code%2C%20cite%2C%20blockquote%20%D0%B8%20%D0%B4%D1%80.)/32.%20HTML%20%D1%82%D0%B5%D0%B3%D0%B8%20(abbr%2C%20code%2C%20cite%2C%20blockquote%20%D0%B8%20%D0%B4%D1%80.).mp4"},{"n":33,"src":33,"title":"Стилизация кода (HTML, CSS)","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/33.%20%D0%A1%D1%82%D0%B8%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%20%D0%BA%D0%BE%D0%B4%D0%B0%20(HTML%2C%20CSS)%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/%5Bopenssource.org%5D%20%5Bopenssource.bz%5D%2033.%20%D0%A1%D1%82%D0%B8%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%20%D0%BA%D0%BE%D0%B4%D0%B0%20(HTML%2C%20CSS).mp4"},{"n":34,"src":34,"title":"Вертикальное выравнивание (vertical-align)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/34.%20%D0%92%D0%B5%D1%80%D1%82%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%B2%D1%8B%D1%80%D0%B0%D0%B2%D0%BD%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20(vertical-align)/34.%20%D0%92%D0%B5%D1%80%D1%82%D0%B8%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%B2%D1%8B%D1%80%D0%B0%D0%B2%D0%BD%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20(vertical-align).mp4"},{"n":35,"src":35,"title":"Обтекания (float, clearfix)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/35.%20%D0%9E%D0%B1%D1%82%D0%B5%D0%BA%D0%B0%D0%BD%D0%B8%D1%8F%20(float%2C%20clearfix)/35.%20%D0%9E%D0%B1%D1%82%D0%B5%D0%BA%D0%B0%D0%BD%D0%B8%D1%8F%20(float%2C%20clearfix).mp4"},{"n":36,"src":36,"title":"Видимость элементов","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/36.%20%D0%92%D0%B8%D0%B4%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2/36.%20%D0%92%D0%B8%D0%B4%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2%20(display%2C%20opacity%2C%20visibility).mp4"},{"n":37,"src":37,"title":"Специальные символы","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/37.%20%D0%A1%D0%BF%D0%B5%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%81%D0%B8%D0%BC%D0%B2%D0%BE%D0%BB%D1%8B/37.%20%D0%A1%D0%BF%D0%B5%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%81%D0%B8%D0%BC%D0%B2%D0%BE%D0%BB%D1%8B.mp4"},{"n":38,"src":38,"title":"Префиксы (-webkit-, -moz-, -ms-)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/38.%20%D0%9F%D1%80%D0%B5%D1%84%D0%B8%D0%BA%D1%81%D1%8B%20(-webkit-%2C%20-moz-%2C%20-ms-)/38.%20%D0%9F%D1%80%D0%B5%D1%84%D0%B8%D0%BA%D1%81%D1%8B%20(-webkit%2C%20-moz%2C%20-ms-).mp4"},{"n":39,"src":39,"title":"Вставка видео и аудио","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/39.%20%D0%92%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%20%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE%20%D0%B8%20%D0%B0%D1%83%D0%B4%D0%B8%D0%BE/39.%20%D0%92%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%20%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE%20%D0%B8%20%D0%B0%D1%83%D0%B4%D0%B8%D0%BE%20(video%2C%20audio%2C%20source).mp4"},{"n":40,"src":40,"title":"Google fonts, локальные шрифты","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/40.%20Google%20fonts%2C%20%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%88%D1%80%D0%B8%D1%84%D1%82%D1%8B%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/40.%20Google%20fonts%2C%20%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%88%D1%80%D0%B8%D1%84%D1%82%D1%8B.mp4"},{"n":41,"src":41,"title":"Основы адаптивной верстки","hw":true,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/41.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D0%B0%D0%B4%D0%B0%D0%BF%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%B9%20%D0%B2%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B8%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/41.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D0%B0%D0%B4%D0%B0%D0%BF%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%B9%20%D0%B2%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B8.mp4"},{"n":42,"src":42,"title":"Цвета (HEX, rgb, rgba)","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/42.%20%D0%A6%D0%B2%D0%B5%D1%82%D0%B0%20(HEX%2C%20rgb%2C%20rgba)/42.%20%D0%A6%D0%B2%D0%B5%D1%82%D0%B0%20(HEX%2C%20rgb%2C%20rgba).mp4"},{"n":43,"src":43,"title":"Возможности Brackets и плагины","hw":false,"final":false,"url":"%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B5/43.%20%D0%92%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20Brackets%20%D0%B8%20%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B/43.%20%D0%92%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20Brackets%20%D0%B8%20%D0%BF%D0%BB%D0%B0%D0%B3%D0%B8%D0%BD%D1%8B.mp4"}]},{"key":"second","num":2,"name":"Второе","subtitle":"Вёрстка сайта-портфолио","lessons":[{"n":1,"src":1,"title":"Введение","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/1.%20%D0%92%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5/1.%20%D0%92%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.mp4"},{"n":2,"src":2,"title":"Основы работы с Photoshop","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/2.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20Photoshop/2.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20Photoshop.mp4"},{"n":3,"src":3,"title":"Основы работы с Abode XD","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/3.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20Abode%20XD/3.%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20Abode%20XD.mp4"},{"n":4,"src":4,"title":"Подготовительные работы","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/4.%20%D0%9F%D0%BE%D0%B4%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B/4.%20%D0%9F%D0%BE%D0%B4%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B.mp4"},{"n":5,"src":5,"title":"Верстка шапки сайта","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/5.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%88%D0%B0%D0%BF%D0%BA%D0%B8%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0/5.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%88%D0%B0%D0%BF%D0%BA%D0%B8%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0.mp4"},{"n":6,"src":6,"title":"Верстка текстового блока","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/6.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0/6.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0.mp4"},{"n":7,"src":7,"title":"Верстка фотографии","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/7.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%84%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%B8/7.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%84%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%B8.mp4"},{"n":8,"src":8,"title":"Верстка контактов","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/8.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%BE%D0%B2/8.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%BE%D0%B2.mp4"},{"n":9,"src":9,"title":"Верстка страницы Об авторе","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/9.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20%D0%9E%D0%B1%20%D0%B0%D0%B2%D1%82%D0%BE%D1%80%D0%B5/9.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20%D0%9E%D0%B1%20%D0%B0%D0%B2%D1%82%D0%BE%D1%80%D0%B5.mp4"},{"n":10,"src":10,"title":"Верстка страницы Контакты","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/10.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20%D0%9A%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B/10.%20%D0%92%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20%D0%9A%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B.mp4"},{"n":11,"src":11,"title":"Адаптация сайта под разные устройства. Часть 1","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/11.%20%D0%90%D0%B4%D0%B0%D0%BF%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%BF%D0%BE%D0%B4%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%201/11.%20%D0%90%D0%B4%D0%B0%D0%BF%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%BF%D0%BE%D0%B4%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%201.mp4"},{"n":12,"src":12,"title":"Адаптация сайта под разные устройства. Часть 2","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/12.%20%D0%90%D0%B4%D0%B0%D0%BF%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%BF%D0%BE%D0%B4%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%202/12.%20%D0%90%D0%B4%D0%B0%D0%BF%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%BF%D0%BE%D0%B4%20%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0.%20%D0%A7%D0%B0%D1%81%D1%82%D1%8C%202.mp4"},{"n":13,"src":13,"title":"Favicon, мета-теги","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/13.%20Favicon%2C%20%D0%BC%D0%B5%D1%82%D0%B0-%D1%82%D0%B5%D0%B3%D0%B8/13.%20Favicon%2C%20%D0%BC%D0%B5%D1%82%D0%B0-%D1%82%D0%B5%D0%B3%D0%B8.mp4"},{"n":14,"src":14,"title":"Кроссбраузерная и валидная верстка","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/14.%20%D0%9A%D1%80%D0%BE%D1%81%D1%81%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B8%20%D0%B2%D0%B0%D0%BB%D0%B8%D0%B4%D0%BD%D0%B0%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0/14.%20%D0%9A%D1%80%D0%BE%D1%81%D1%81%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B8%20%D0%B2%D0%B0%D0%BB%D0%B8%D0%B4%D0%BD%D0%B0%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D1%82%D0%BA%D0%B0.mp4"},{"n":15,"src":16,"title":"Что делать дальше План развития","hw":false,"final":false,"url":"%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%B5/16.%20%D0%A7%D1%82%D0%BE%20%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C%20%D0%B4%D0%B0%D0%BB%D1%8C%D1%88%D0%B5%20%D0%9F%D0%BB%D0%B0%D0%BD%20%D1%80%D0%B0%D0%B7%D0%B2%D0%B8%D1%82%D0%B8%D1%8F/16.%20%D0%A7%D1%82%D0%BE%20%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C%20%D0%B4%D0%B0%D0%BB%D1%8C%D1%88%D0%B5%20%D0%9F%D0%BB%D0%B0%D0%BD%20%D1%80%D0%B0%D0%B7%D0%B2%D0%B8%D1%82%D0%B8%D1%8F.mp4"}]},{"key":"third","num":3,"name":"Третье","subtitle":"Трансформации и анимации","lessons":[{"n":1,"src":1,"title":"Простая трансформация","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/1.%20%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%B0%D1%8F%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/1.%20%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%B0%D1%8F%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F.mp4"},{"n":2,"src":2,"title":"Точка трансформации","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/2.%20%D0%A2%D0%BE%D1%87%D0%BA%D0%B0%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%B8/2.%20%D0%A2%D0%BE%D1%87%D0%BA%D0%B0%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%B8.mp4"},{"n":3,"src":3,"title":"Объединение трансформаций","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/3.%20%D0%9E%D0%B1%D1%8A%D0%B5%D0%B4%D0%B8%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%B9/3.%20%D0%9E%D0%B1%D1%8A%D0%B5%D0%B4%D0%B8%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%B9.mp4"},{"n":4,"src":4,"title":"Создание перспективы","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/4.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%B5%D1%80%D1%81%D0%BF%D0%B5%D0%BA%D1%82%D0%B8%D0%B2%D1%8B/4.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%B5%D1%80%D1%81%D0%BF%D0%B5%D0%BA%D1%82%D0%B8%D0%B2%D1%8B.mp4"},{"n":5,"src":5,"title":"3D Трансформация","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/5.%203D%20%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/5.%203D%20%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F.mp4"},{"n":6,"src":6,"title":"Создание 3D карточки","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/6.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%203D%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8/6.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%203D%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8.mp4"},{"n":7,"src":7,"title":"Создание наклонной навигации","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/7.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%86%D0%B8%D0%B8/7.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%86%D0%B8%D0%B8.mp4"},{"n":8,"src":8,"title":"Работа с масштабом элемента","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/8.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D0%BC%D0%B0%D1%81%D1%88%D1%82%D0%B0%D0%B1%D0%BE%D0%BC%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0/8.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20%D0%BC%D0%B0%D1%81%D1%88%D1%82%D0%B0%D0%B1%D0%BE%D0%BC%20%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0.mp4"},{"n":9,"src":9,"title":"Работа с translate","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/9.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20translate/9.%20%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%20%D1%81%20translate.mp4"},{"n":10,"src":10,"title":"Создание 3D куба","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/10.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%203D%20%D0%BA%D1%83%D0%B1%D0%B0/10.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%203D%20%D0%BA%D1%83%D0%B1%D0%B0.mp4"},{"n":11,"src":11,"title":"Создание анимации","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/11.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B8/11.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B8.mp4"},{"n":12,"src":12,"title":"Временные функции","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/12.%20%D0%92%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%B8/12.%20%D0%92%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%B8.mp4"},{"n":13,"src":13,"title":"Еще свойства для работы с анимацией","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/13.%20%D0%95%D1%89%D0%B5%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B5%D0%B9/13.%20%D0%95%D1%89%D0%B5%20%D1%81%D0%B2%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D1%81%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B5%D0%B9.mp4"},{"n":14,"src":14,"title":"Создание нескольких анимаций","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/14.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%B8%D1%85%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B9/14.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%B8%D1%85%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D0%B9.mp4"},{"n":15,"src":15,"title":"Анимация 3D куба","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/15.%20%D0%90%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D1%8F%203D%20%D0%BA%D1%83%D0%B1%D0%B0/15.%20%D0%90%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D1%8F%203D%20%D0%BA%D1%83%D0%B1%D0%B0.mp4"},{"n":16,"src":16,"title":"Создание анимированных пузырей","hw":true,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/16.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BF%D1%83%D0%B7%D1%8B%D1%80%D0%B5%D0%B9%20%2B%20%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BA%D0%B0/16.%20%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BF%D1%83%D0%B7%D1%8B%D1%80%D0%B5%D0%B9.mp4"},{"n":17,"src":17,"title":"Правильная анимация","hw":false,"final":false,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/17.%20%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D1%8F/17.%20%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0%D1%86%D0%B8%D1%8F.mp4"},{"n":18,"src":null,"title":"Заключение","hw":false,"final":true,"url":"%D1%82%D1%80%D0%B5%D1%82%D1%8C%D0%B5/%D0%97%D0%B0%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5.mp4"}]}];
+const MUSIC = [{"title":"Makan 21","src":"музыка/Makan_21.mp3"},{"title":"Weeka — Mezhdunarodnaya","src":"музыка/Weeka_Mezhdunarodnaya.mp3"}];
+
+const QUIZ = {
+  first: [
+    { q: 'Какой тег задаёт самый главный заголовок страницы?', a: ['&lt;h1&gt;', '&lt;title&gt;', '&lt;header&gt;', '&lt;heading&gt;'], c: 0, why: '&lt;h1&gt; — заголовок первого уровня. &lt;title&gt; задаёт название вкладки браузера, а &lt;header&gt; — шапку страницы.' },
+    { q: 'Что делает тег &lt;a&gt;?', a: ['Создаёт ссылку', 'Вставляет картинку', 'Создаёт абзац', 'Выводит таблицу'], c: 0, why: '&lt;a&gt; (от англ. anchor — якорь) создаёт гиперссылку. Адрес указывается в атрибуте href.' },
+    { q: 'Какой атрибут у тега &lt;img&gt; указывает путь к картинке?', a: ['src', 'href', 'alt', 'link'], c: 0, why: 'src (source) — путь к файлу изображения. alt — текст на случай, если картинка не загрузится, href используется у ссылок.' },
+    { q: 'Что делает тег &lt;br&gt;?', a: ['Переносит строку', 'Делает текст жирным', 'Создаёт горизонтальную линию', 'Создаёт новый абзац'], c: 0, why: '&lt;br&gt; — одиночный тег переноса строки. Новый абзац создаёт &lt;p&gt;, а линию — &lt;hr&gt;.' },
+    { q: 'Как в CSS выбрать все элементы с классом card?', a: ['.card', '#card', 'card', '*card'], c: 0, why: 'Класс выбирается через точку: .card. Через решётку (#card) выбирают элемент по id.' },
+    { q: 'Какое свойство меняет цвет текста?', a: ['color', 'background-color', 'font-style', 'text-color'], c: 0, why: 'color задаёт цвет текста, background-color — цвет фона. Свойства text-color в CSS нет.' },
+    { q: 'Какое свойство задаёт внутренний отступ (между содержимым и рамкой)?', a: ['padding', 'margin', 'border', 'gap'], c: 0, why: 'padding — внутренний отступ, margin — внешний. Рамку рисует border.' },
+    { q: 'Какой тег создаёт нумерованный список?', a: ['&lt;ol&gt;', '&lt;ul&gt;', '&lt;li&gt;', '&lt;dl&gt;'], c: 0, why: '&lt;ol&gt; (ordered list) — нумерованный список, &lt;ul&gt; — маркированный, &lt;li&gt; — один пункт списка.' },
+    { q: 'Что делает свойство display: flex у элемента?', a: ['Превращает его во flex-контейнер, а его дочерние элементы выстраиваются по правилам flexbox', 'Скрывает элемент', 'Делает текст жирным', 'Центрирует только текст внутри'], c: 0, why: 'display: flex включает флекс-раскладку: дочерние элементы выстраиваются в ряд или колонку и управляются через justify-content, align-items, gap и другие свойства.' },
+    { q: 'Какой тег создаёт таблицу?', a: ['&lt;table&gt;', '&lt;tr&gt;', '&lt;td&gt;', '&lt;tab&gt;'], c: 0, why: '&lt;table&gt; — сама таблица, &lt;tr&gt; — строка, &lt;td&gt; — ячейка. Тега &lt;tab&gt; не существует.' },
+    { q: 'Что делает position: absolute?', a: ['Вырывает элемент из потока и позиционирует относительно ближайшего позиционированного предка', 'Просто сдвигает элемент на 10px', 'Закрепляет элемент относительно окна браузера', 'Отключает позиционирование'], c: 0, why: 'position: absolute убирает элемент из обычного потока. Он позиционируется относительно ближайшего предка с position, отличным от static (часто это relative).' },
+    { q: 'От чего считается единица rem?', a: ['От размера шрифта корневого элемента &lt;html&gt;', 'От размера шрифта родителя', 'От размера шрифта самого элемента', 'От ширины экрана'], c: 0, why: 'rem = root em, считается от font-size элемента &lt;html&gt; (по умолчанию 16px). А em зависит от размера шрифта самого элемента или родителя.' }
+  ],
+  second: [
+    { q: 'Какой тег HTML5 используется для шапки сайта?', a: ['&lt;header&gt;', '&lt;head&gt;', '&lt;top&gt;', '&lt;hat&gt;'], c: 0, why: '&lt;header&gt; — семантический тег шапки. &lt;head&gt; — служебный раздел документа, в него шапку не кладут.' },
+    { q: 'Что делает box-sizing: border-box?', a: ['Ширина и высота элемента включают padding и border', 'Добавляет рамку элементу', 'Убирает внешние отступы', 'Делает блоки строчными'], c: 0, why: 'При border-box заданная ширина уже содержит padding и border — блоки гораздо проще считать и выстраивать.' },
+    { q: 'Какое значение justify-content разнесёт элементы по краям флекс-контейнера?', a: ['space-between', 'center', 'flex-start', 'stretch'], c: 0, why: 'space-between прижимает первый элемент к началу, последний — к концу, а остальные равномерно распределяет между ними. stretch — это значение для align-items.' },
+    { q: 'Какой тег используется для навигационного блока?', a: ['&lt;nav&gt;', '&lt;menu&gt;', '&lt;links&gt;', '&lt;navigate&gt;'], c: 0, why: '&lt;nav&gt; — семантический тег для блока навигации: меню, списка ссылок.' },
+    { q: 'Что делает position: fixed?', a: ['Закрепляет элемент относительно окна браузера — при прокрутке он остаётся на месте', 'Позиционирует элемент относительно родителя', 'Приклеивает элемент к соседнему блоку', 'Запрещает элементу изменяться'], c: 0, why: 'fixed позиционирует элемент относительно окна просмотра. Часто так делают фиксированную шапку и кнопку «наверх».' },
+    { q: 'Какое свойство отвечает за плавность изменения (анимацию перехода)?', a: ['transition', 'transform', 'animation', 'flex'], c: 0, why: 'transition задаёт, как плавно меняется свойство при hover, focus и т. п. Например: transition: transform 0.3s.' },
+    { q: 'Как правильно подключить внешний CSS-файл?', a: ['&lt;link rel="stylesheet" href="style.css"&gt; в &lt;head&gt;', '&lt;style href="style.css"&gt;', '&lt;css src="style.css"&gt;', '&lt;link rel="style" src="style.css"&gt;'], c: 0, why: 'Внешние стили подключаются тегом &lt;link&gt; с атрибутами rel="stylesheet" и href="путь".' },
+    { q: 'Зачем нужен &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;?', a: ['Сообщает браузеру, что ширина страницы равна ширине устройства — это нужно для адаптивности', 'Задаёт название вкладки', 'Подключает шрифты', 'Ускоряет загрузку картинок'], c: 0, why: 'Без этой меты мобильные браузеры отображают страницу как широкую десктопную и уменьшают её. С ней медиа-запросы работают корректно.' },
+    { q: 'Какой тег используется для подвала сайта?', a: ['&lt;footer&gt;', '&lt;bottom&gt;', '&lt;end&gt;', '&lt;section&gt;'], c: 0, why: '&lt;footer&gt; — семантический тег подвала. Его можно использовать и для подвала статьи или секции.' },
+    { q: 'С помощью чего задают стили для разных размеров экрана?', a: ['Медиа-запросов @media', 'Псевдокласса :hover', 'Тега &lt;screen&gt;', 'Свойства display'], c: 0, why: 'Медиа-запрос @media (max-width: 768px) { ... } применяет стили только тогда, когда ширина окна подходит под условие.' },
+    { q: 'Что делает свойство z-index?', a: ['Задаёт порядок наложения элементов друг на друга', 'Задаёт прозрачность', 'Увеличивает элемент', 'Задаёт отступ слева'], c: 0, why: 'z-index работает у позиционированных элементов (или флексов/гридов) и определяет, кто окажется выше: большее значение — поверх остальных.' },
+    { q: 'Какое свойство превращает контейнер в сетку?', a: ['display: grid', 'display: flex', 'display: block', 'display: inline'], c: 0, why: 'display: grid включает CSS Grid. Grid-template-columns задаёт колонки, gap — расстояния между ячейками.' }
+  ],
+  third: [
+    { q: 'Какое свойство применяет трансформации (поворот, масштаб, сдвиг)?', a: ['transform', 'transition', 'translate', 'animation'], c: 0, why: 'transform применяет функции вроде rotate(), scale(), translate(), skew(). Transition отвечает за плавность перехода, а не за само преобразование.' },
+    { q: 'Что делает scale(0.5)?', a: ['Уменьшает элемент в 2 раза', 'Увеличивает элемент в 2 раза', 'Сдвигает элемент на 0.5px', 'Поворачивает элемент на 0.5 градуса'], c: 0, why: 'scale(0.5) — масштаб 50%: элемент становится вдвое меньше. scale(2) — наоборот, вдвое больше.' },
+    { q: 'Что задаёт свойство transform-origin?', a: ['Точку, относительно которой применяется трансформация', 'Начальное положение элемента', 'Длительность трансформации', 'Порядок трансформаций'], c: 0, why: 'transform-origin задаёт точку привязки, например top left или 50% 100%. По умолчанию это центр элемента (50% 50%).' },
+    { q: 'Какое свойство создаёт перспективу для 3D-трансформаций?', a: ['perspective', 'transform-style', 'backface-visibility', 'depth'], c: 0, why: 'perspective задаёт «расстояние от зрителя до сцены». Чем меньше значение, тем сильнее выражен 3D-эффект.' },
+    { q: 'Что делает функция translateX(50px)?', a: ['Сдвигает элемент на 50px вправо по оси X', 'Поворачивает элемент на 50 градусов', 'Увеличивает ширину на 50px', 'Сдвигает элемент на 50px вверх'], c: 0, why: 'translateX(50px) сдвигает элемент по горизонтали: положительное значение — вправо, отрицательное — влево. translateY двигает по вертикали.' },
+    { q: 'Какое свойство задаёт задержку перед началом анимации?', a: ['animation-delay', 'animation-duration', 'transition-delay', 'animation-wait'], c: 0, why: 'animation-delay — пауза перед стартом анимации, например animation-delay: 0.5s. animation-duration задаёт длительность.' },
+    { q: 'Какое значение animation-iteration-count заставляет анимацию повторяться бесконечно?', a: ['infinite', 'always', 'forever', 'loop'], c: 0, why: 'animation-iteration-count: infinite повторяет анимацию бесконечно. Можно задать и число, например 3.' },
+    { q: 'За что отвечает правило @keyframes?', a: ['Описывает ключевые кадры анимации — состояния элемента в определённые моменты', 'Подключает шрифты', 'Задаёт переменные', 'Создаёт медиа-запрос'], c: 0, why: '@keyframes имя { 0% {...} 50% {...} 100% {...} } описывает, как меняется элемент во время анимации. Затем имя подключается через animation.' },
+    { q: 'Что делает backface-visibility: hidden?', a: ['Скрывает обратную сторону элемента при 3D-повороте', 'Запрещает анимацию', 'Отключает тени', 'Скрывает элемент при наведении'], c: 0, why: 'Это свойство скрывает изнанку элемента. Его используют для карточек с переворотом: лицевая и обратная стороны не просвечивают друг сквозь друга.' },
+    { q: 'Какое свойство управляет длительностью анимации?', a: ['animation-duration', 'animation-delay', 'animation-time', 'transition-duration'], c: 0, why: 'animation-duration задаёт, сколько длится один цикл анимации, например animation-duration: 2s. transition-duration относится к переходам.' },
+    { q: 'Что делает transform-style: preserve-3d?', a: ['Дочерние элементы сохраняют своё 3D-положение относительно родителя', 'Делает элемент плоским', 'Создаёт перспективу', 'Запрещает трансформации детей'], c: 0, why: 'Без preserve-3d дети «сплющиваются» в плоскость родителя. С ним, например, грани 3D-куба остаются в объёме.' },
+    { q: 'Что описывает временная функция ease-in-out?', a: ['Анимация медленно начинается, ускоряется и медленно заканчивается', 'Анимация идёт с постоянной скоростью', 'Анимация мгновенно прыгает в конец', 'Анимация начинается с рывка и резко останавливается'], c: 0, why: 'Временная функция (timing-function) задаёт скорость на разных участках. linear — равномерно, ease-in-out — плавный разгон и торможение.' }
+  ]
+};
+
+/* ==================== ПРАКТИКА: ЗАДАНИЯ С КОДОМ ==================== */
+const DOC_HEAD = (title, css) => `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>${title}</title>
+  <style>
+${css}
+  </style>
+</head>
+<body>
+`;
+
+const TASKS = {
+  first: [
+    {
+      id: 'f1',
+      title: 'Первая HTML-страница',
+      desc: 'Создай простую страницу: заголовок первого уровня с текстом «Привет, мир!» и абзац с любым текстом. Скелет документа уже готов — допиши содержимое внутри &lt;body&gt;.',
+      hint: 'Заголовок первого уровня — &lt;h1&gt;Привет, мир!&lt;/h1&gt;. Абзац — &lt;p&gt;Текст&lt;/p&gt;. Оба тега кладут внутрь &lt;body&gt;.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Первая страница</title>
+</head>
+<body>
+  <!-- напиши код здесь -->
+
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Первая страница</title>
+</head>
+<body>
+  <h1>Привет, мир!</h1>
+  <p>Это моя первая HTML-страница.</p>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть заголовок &lt;h1&gt;', fn: c => !!c.q('h1') },
+        { label: 'В &lt;h1&gt; написано «Привет, мир!»', fn: c => { const h = c.q('h1'); return !!h && h.textContent.trim().replace(/\s+/g, ' ').toLowerCase() === 'привет, мир!'; } },
+        { label: 'Есть абзац &lt;p&gt; с текстом', fn: c => { const p = c.q('p'); return !!p && p.textContent.trim().length > 0; } }
+      ]
+    },
+    {
+      id: 'f2',
+      title: 'Текст и ссылка',
+      desc: 'В абзаце &lt;p&gt; выдели одно слово жирным (тег &lt;strong&gt; или &lt;b&gt;), а другое — курсивом (&lt;em&gt; или &lt;i&gt;). Ниже добавь ссылку &lt;a&gt; на https://example.com, которая открывается в новой вкладке.',
+      hint: '&lt;p&gt;Это &lt;strong&gt;важный&lt;/strong&gt; и &lt;em&gt;интересный&lt;/em&gt; текст.&lt;/p&gt; Ссылка: &lt;a href="https://example.com" target="_blank"&gt;Пример&lt;/a&gt;',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Текст и ссылка</title>
+</head>
+<body>
+  <!-- абзац с <strong> и <em>, затем ссылка <a> -->
+
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Текст и ссылка</title>
+</head>
+<body>
+  <p>Это <strong>важный</strong> и <em>интересный</em> текст.</p>
+  <a href="https://example.com" target="_blank">Перейти на example.com</a>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть абзац &lt;p&gt; с текстом', fn: c => { const p = c.q('p'); return !!p && p.textContent.trim().length > 0; } },
+        { label: 'Внутри абзаца есть &lt;strong&gt; или &lt;b&gt;', fn: c => { const p = c.q('p'); return !!p && !!p.querySelector('strong, b'); } },
+        { label: 'Внутри абзаца есть &lt;em&gt; или &lt;i&gt;', fn: c => { const p = c.q('p'); return !!p && !!p.querySelector('em, i'); } },
+        { label: 'Есть ссылка на https://example.com', fn: c => { const a = c.q('a'); return !!a && /^https:\/\/example\.com\/?$/.test((a.getAttribute('href') || '').trim()); } },
+        { label: 'Ссылка открывается в новой вкладке (target="_blank")', fn: c => { const a = c.q('a'); return !!a && a.getAttribute('target') === '_blank'; } }
+      ]
+    },
+    {
+      id: 'f3',
+      title: 'Таблица',
+      desc: 'Сверстай таблицу на 2 столбца и 3 строки: первая строка — заголовки (&lt;th&gt;), две следующие — данные (&lt;td&gt;). Например, расписание уроков.',
+      hint: 'Строка таблицы — &lt;tr&gt;, заголовочная ячейка — &lt;th&gt;, обычная — &lt;td&gt;. В каждой строке должно быть ровно по два тега ячеек.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Таблица</title>
+</head>
+<body>
+  <table>
+    <!-- первая строка — заголовки <th>, ещё две — данные <td> -->
+
+  </table>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Таблица</title>
+</head>
+<body>
+  <table border="1">
+    <tr>
+      <th>День</th>
+      <th>Предмет</th>
+    </tr>
+    <tr>
+      <td>Понедельник</td>
+      <td>Математика</td>
+    </tr>
+    <tr>
+      <td>Вторник</td>
+      <td>HTML и CSS</td>
+    </tr>
+  </table>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть таблица &lt;table&gt;', fn: c => !!c.q('table') },
+        { label: 'В таблице ровно 3 строки &lt;tr&gt;', fn: c => c.qa('table tr').length === 3 },
+        { label: 'Есть ячейки-заголовки &lt;th&gt; (минимум 2)', fn: c => c.qa('table th').length >= 2 },
+        { label: 'Есть обычные ячейки &lt;td&gt; (минимум 4)', fn: c => c.qa('table td').length >= 4 },
+        { label: 'В каждой строке ровно по 2 ячейки', fn: c => { const rows = c.qa('table tr'); return rows.length > 0 && rows.every(r => r.children.length === 2); } }
+      ]
+    },
+    {
+      id: 'f4',
+      title: 'Форма обратной связи',
+      desc: 'Создай форму: поле для имени (input type="text"), поле для email (input type="email"), большое поле для сообщения (&lt;textarea&gt;) и кнопку отправки (&lt;button&gt;). У каждого поля должна быть подпись &lt;label&gt;.',
+      hint: 'Свяжи подпись с полем через for и id: &lt;label for="email"&gt;Email&lt;/label&gt;&lt;input id="email" type="email"&gt;. Кнопка: &lt;button type="submit"&gt;Отправить&lt;/button&gt;.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Форма</title>
+</head>
+<body>
+  <form>
+    <!-- подписи <label>, поля <input>, <textarea> и кнопка -->
+
+  </form>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Форма</title>
+</head>
+<body>
+  <form>
+    <label for="name">Имя</label>
+    <input id="name" type="text" placeholder="Введите имя">
+
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@example.com">
+
+    <label for="msg">Сообщение</label>
+    <textarea id="msg" rows="4"></textarea>
+
+    <button type="submit">Отправить</button>
+  </form>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть форма &lt;form&gt;', fn: c => !!c.q('form') },
+        { label: 'Есть текстовое поле &lt;input type="text"&gt;', fn: c => !!c.q('input[type="text"], input:not([type])') },
+        { label: 'Есть поле для email &lt;input type="email"&gt;', fn: c => !!c.q('input[type="email"]') },
+        { label: 'Есть большое поле &lt;textarea&gt;', fn: c => !!c.q('textarea') },
+        { label: 'Есть кнопка отправки (&lt;button&gt; или input[type="submit"])', fn: c => !!c.q('button, input[type="submit"]') },
+        { label: 'У полей есть подписи &lt;label&gt; (минимум 3)', fn: c => c.qa('label').length >= 3 }
+      ]
+    },
+    {
+      id: 'f5',
+      title: 'CSS: цвет, шрифт и классы',
+      desc: 'Через тег &lt;style&gt; задай: для &lt;code&gt;body&lt;/code&gt; — тёмный фон &lt;code&gt;#1e1e1e&lt;/code&gt; и светлый цвет текста &lt;code&gt;#f0f0f0&lt;/code&gt;; для элемента с классом &lt;code&gt;highlight&lt;/code&gt; — цвет &lt;code&gt;#ffb454&lt;/code&gt; и размер шрифта &lt;code&gt;24px&lt;/code&gt;.',
+      hint: 'Селектор по классу пишется с точкой: .highlight { color: #ffb454; font-size: 24px; }. Цвет текста — свойство color, фон — background-color.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Стили</title>
+  <style>
+    /* напиши стили здесь */
+
+  </style>
+</head>
+<body>
+  <h1 class="highlight">Заголовок</h1>
+  <p>Обычный текст на странице.</p>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Стили</title>
+  <style>
+    body {
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+    }
+
+    .highlight {
+      color: #ffb454;
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="highlight">Заголовок</h1>
+  <p>Обычный текст на странице.</p>
+</body>
+</html>`,
+      checks: [
+        { label: 'Фон body — #1e1e1e', fn: c => { const s = c.cs('body'); return !!s && s.backgroundColor === 'rgb(30, 30, 30)'; } },
+        { label: 'Цвет текста body — #f0f0f0', fn: c => { const s = c.cs('body'); return !!s && s.color === 'rgb(240, 240, 240)'; } },
+        { label: 'Есть элемент с классом highlight', fn: c => !!c.q('.highlight') },
+        { label: 'Цвет .highlight — #ffb454', fn: c => { const s = c.cs('.highlight'); return !!s && s.color === 'rgb(255, 180, 84)'; } },
+        { label: 'Размер шрифта .highlight — 24px', fn: c => { const s = c.cs('.highlight'); return !!s && s.fontSize === '24px'; } }
+      ]
+    },
+    {
+      id: 'f6',
+      title: 'Блочная модель',
+      desc: 'Оформи блок &lt;code&gt;.card&lt;/code&gt;: ширина &lt;code&gt;300px&lt;/code&gt;, внутренний отступ &lt;code&gt;padding: 20px&lt;/code&gt;, рамка &lt;code&gt;border: 2px solid #555&lt;/code&gt;, внешние отступы &lt;code&gt;30px&lt;/code&gt; сверху и снизу и автоматические слева и справа (чтобы блок встал по центру). Обязательно включи &lt;code&gt;box-sizing: border-box&lt;/code&gt;.',
+      hint: 'margin: 30px auto; — это 30px сверху и снизу и auto слева и справа. При box-sizing: border-box ширина 300px уже включает padding и рамку.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Блочная модель</title>
+  <style>
+    /* стили для .card */
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Карточка</h2>
+    <p>Текст внутри карточки.</p>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Блочная модель</title>
+  <style>
+    .card {
+      box-sizing: border-box;
+      width: 300px;
+      padding: 20px;
+      border: 2px solid #555;
+      margin: 30px auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Карточка</h2>
+    <p>Текст внутри карточки.</p>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.card имеет ширину 300px', fn: c => { const s = c.cs('.card'); return !!s && s.width === '300px'; } },
+        { label: 'padding со всех сторон 20px', fn: c => { const s = c.cs('.card'); return !!s && s.paddingTop === '20px' && s.paddingLeft === '20px' && s.paddingBottom === '20px' && s.paddingRight === '20px'; } },
+        { label: 'Рамка 2px solid', fn: c => { const s = c.cs('.card'); return !!s && s.borderTopWidth === '2px' && s.borderTopStyle === 'solid'; } },
+        { label: 'margin сверху и снизу 30px', fn: c => { const s = c.cs('.card'); return !!s && s.marginTop === '30px' && s.marginBottom === '30px'; } },
+        { label: 'Блок по центру по горизонтали (margin: ... auto)', fn: c => { const s = c.cs('.card'); return !!s && Math.abs(parseFloat(s.marginLeft) - parseFloat(s.marginRight)) < 0.5 && parseFloat(s.marginLeft) > 10 && /margin\s*:[^;]*auto/.test(c.css); } },
+        { label: 'box-sizing: border-box', fn: c => { const s = c.cs('.card'); return !!s && s.boxSizing === 'border-box'; } }
+      ]
+    },
+    {
+      id: 'f7',
+      title: 'Flexbox-меню',
+      desc: 'Сделай горизонтальное меню из трёх ссылок. Для &lt;code&gt;.menu&lt;/code&gt; задай &lt;code&gt;display: flex&lt;/code&gt;, &lt;code&gt;justify-content: space-between&lt;/code&gt; и &lt;code&gt;align-items: center&lt;/code&gt;. Ссылкам внутри меню задай внутренние отступы (например, &lt;code&gt;padding: 10px 16px&lt;/code&gt;), убери подчёркивание и задай цвет. Если используешь список &lt;code&gt;&amp;lt;ul&amp;gt;&lt;/code&gt; — убери маркеры через &lt;code&gt;list-style: none&lt;/code&gt;.',
+      hint: '.menu { display: flex; justify-content: space-between; align-items: center; } .menu a { padding: 10px 16px; text-decoration: none; color: #cfd3d8; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Меню</title>
+  <style>
+    body { background: #1b1e23; }
+    .menu { /* display: flex ... */ }
+    .menu a { /* стили ссылок */ }
+  </style>
+</head>
+<body>
+  <nav class="menu">
+    <a href="#">Главная</a>
+    <a href="#">Услуги</a>
+    <a href="#">Контакты</a>
+  </nav>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Меню</title>
+  <style>
+    body { background: #1b1e23; }
+    .menu {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #23272e;
+      padding: 12px 24px;
+    }
+    .menu a {
+      padding: 10px 16px;
+      text-decoration: none;
+      color: #cfd3d8;
+      font-weight: 600;
+    }
+    .menu a:hover {
+      color: #ffb454;
+    }
+  </style>
+</head>
+<body>
+  <nav class="menu">
+    <a href="#">Главная</a>
+    <a href="#">Услуги</a>
+    <a href="#">Контакты</a>
+  </nav>
+</body>
+</html>`,
+      checks: [
+        { label: '.menu — flex-контейнер', fn: c => { const s = c.cs('.menu'); return !!s && s.display === 'flex'; } },
+        { label: 'justify-content: space-between', fn: c => { const s = c.cs('.menu'); return !!s && s.justifyContent === 'space-between'; } },
+        { label: 'align-items: center', fn: c => { const s = c.cs('.menu'); return !!s && s.alignItems === 'center'; } },
+        { label: 'У ссылок есть внутренние отступы', fn: c => { const as = c.qa('.menu a'); return as.length > 0 && as.every(a => parseFloat(c.win.getComputedStyle(a).paddingLeft) > 0); } },
+        { label: 'У ссылок нет подчёркивания', fn: c => { const as = c.qa('.menu a'); return as.length > 0 && as.every(a => c.win.getComputedStyle(a).textDecorationLine === 'none'); } },
+        { label: 'У списка убраны маркеры (если используется &lt;ul&gt;)', fn: c => { const ul = c.q('.menu ul, ul.menu'); return !ul || c.win.getComputedStyle(ul).listStyleType === 'none'; } }
+      ]
+    },
+    {
+      id: 'f8',
+      title: 'Позиционирование',
+      desc: 'Сделай карточку &lt;code&gt;.parent&lt;/code&gt; позиционированным родителем (&lt;code&gt;position: relative&lt;/code&gt;) и высотой не меньше 150px. Бейдж &lt;code&gt;.badge&lt;/code&gt; внутри неё прижми к правому верхнему углу: &lt;code&gt;position: absolute; top: 10px; right: 10px&lt;/code&gt;.',
+      hint: '.parent { position: relative; min-height: 150px; } .badge { position: absolute; top: 10px; right: 10px; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Позиционирование</title>
+  <style>
+    body { background: #1b1e23; padding: 30px; font-family: Arial, sans-serif; }
+    .parent { /* relative, высота, оформление */ }
+    .badge { /* absolute, top, right */ }
+  </style>
+</head>
+<body>
+  <div class="parent">
+    <span class="badge">NEW</span>
+    <h3>Товар</h3>
+    <p>Описание товара.</p>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Позиционирование</title>
+  <style>
+    body { background: #1b1e23; padding: 30px; font-family: Arial, sans-serif; }
+    .parent {
+      position: relative;
+      min-height: 150px;
+      background: #23272e;
+      border: 1px solid #3a414b;
+      border-radius: 12px;
+      padding: 20px;
+      color: #e6e8eb;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ffb454;
+      color: #1a1408;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="parent">
+    <span class="badge">NEW</span>
+    <h3>Товар</h3>
+    <p>Описание товара.</p>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.parent имеет position: relative', fn: c => { const s = c.cs('.parent'); return !!s && s.position === 'relative'; } },
+        { label: '.badge имеет position: absolute', fn: c => { const s = c.cs('.badge'); return !!s && s.position === 'absolute'; } },
+        { label: 'Бейдж отступает 10px от верха', fn: c => { const s = c.cs('.badge'); return !!s && s.top === '10px'; } },
+        { label: 'Бейдж отступает 10px от правого края', fn: c => { const s = c.cs('.badge'); return !!s && s.right === '10px'; } },
+        { label: 'Высота .parent не меньше 150px', fn: c => { const s = c.cs('.parent'); return !!s && parseFloat(s.height) >= 150; } }
+      ]
+    },
+    {
+      id: 'f9',
+      title: 'Псевдоэлементы и :hover',
+      desc: 'Оформи кнопку &lt;code&gt;.btn&lt;/code&gt;: добавь плавный переход &lt;code&gt;transition: 0.3s&lt;/code&gt;; при наведении (&lt;code&gt;:hover&lt;/code&gt;) меняй фон (&lt;code&gt;background&lt;/code&gt;) и применяй &lt;code&gt;transform&lt;/code&gt; (например, &lt;code&gt;translateY(-2px)&lt;/code&gt;); с помощью &lt;code&gt;.btn::before&lt;/code&gt; добавь перед текстом стрелку — &lt;code&gt;content: "→ "&lt;/code&gt;.',
+      hint: '.btn:hover { background: #ffb454; transform: translateY(-2px); } .btn::before { content: "→ "; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Кнопка</title>
+  <style>
+    body { background: #1b1e23; padding: 40px; }
+    .btn {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #e3a857;
+      color: #1a1408;
+      font-size: 16px;
+      font-weight: 700;
+      /* transition */
+    }
+    /* .btn:hover и .btn::before */
+  </style>
+</head>
+<body>
+  <button class="btn">Купить</button>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Кнопка</title>
+  <style>
+    body { background: #1b1e23; padding: 40px; }
+    .btn {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #e3a857;
+      color: #1a1408;
+      font-size: 16px;
+      font-weight: 700;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #ffb454;
+      transform: translateY(-2px);
+    }
+    .btn::before {
+      content: "→ ";
+    }
+  </style>
+</head>
+<body>
+  <button class="btn">Купить</button>
+</body>
+</html>`,
+      checks: [
+        { label: ':hover меняет фон', fn: c => /:hover[^{]*\{[^}]*background/i.test(c.css) },
+        { label: ':hover применяет transform', fn: c => /:hover[^{]*\{[^}]*transform/i.test(c.css) },
+        { label: 'У .btn есть transition', fn: c => { const s = c.cs('.btn'); return !!s && s.transitionDuration !== '0s' && s.transitionDuration !== ''; } },
+        { label: '::before добавляет символ «→»', fn: c => { const s = c.cs('.btn', '::before'); return !!s && s.content.indexOf('→') !== -1; } }
+      ]
+    },
+    {
+      id: 'f10',
+      title: 'Адаптивность (@media)',
+      desc: 'Добавь медиа-запрос &lt;code&gt;@media (max-width: 600px)&lt;/code&gt;: при ширине экрана 600px и меньше блок &lt;code&gt;.box&lt;/code&gt; должен получить фон &lt;code&gt;#e05252&lt;/code&gt; и &lt;code&gt;padding: 10px&lt;/code&gt;.',
+      hint: '@media (max-width: 600px) { .box { background: #e05252; padding: 10px; } }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Адаптивность</title>
+  <style>
+    body { background: #1b1e23; }
+    .box {
+      width: 100%;
+      background: #3a3f47;
+      color: #fff;
+      padding: 40px;
+    }
+
+    /* медиа-запрос для ширины 600px и меньше */
+
+  </style>
+</head>
+<body>
+  <div class="box">Меняю цвет на маленьких экранах</div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Адаптивность</title>
+  <style>
+    body { background: #1b1e23; }
+    .box {
+      width: 100%;
+      background: #3a3f47;
+      color: #fff;
+      padding: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .box {
+        background: #e05252;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">Меняю цвет на маленьких экранах</div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @media с max-width: 600px', fn: c => c.media.some(m => /max-width\s*:\s*600px/.test(m.cond)) },
+        { label: 'Внутри @media для .box задан новый фон', fn: c => c.media.some(m => /max-width\s*:\s*600px/.test(m.cond) && /\.box[^{]*\{[^}]*background/i.test(m.text)) },
+        { label: 'Внутри @media для .box задан padding: 10px', fn: c => c.media.some(m => /max-width\s*:\s*600px/.test(m.cond) && /\.box[^{]*\{[^}]*padding\s*:\s*10px/i.test(m.text)) },
+        { label: 'Исходный фон .box — #3a3f47 (не удалён)', fn: c => /\.box[^{]*\{[^}]*(#3a3f47|rgb\(\s*58,\s*63,\s*71\s*\))/i.test(c.css) }
+      ]
+    }
+  ],
+
+  second: [
+    {
+      id: 's1',
+      title: 'Семантическая шапка сайта',
+      desc: 'Сверстай шапку портфолио на HTML5: тег &lt;code&gt;&amp;lt;header&amp;gt;&lt;/code&gt; с логотипом-ссылкой &lt;code&gt;&amp;lt;a class="logo"&amp;gt;&lt;/code&gt; и навигацией &lt;code&gt;&amp;lt;nav&amp;gt;&lt;/code&gt;, внутри которой список &lt;code&gt;&amp;lt;ul&amp;gt;&lt;/code&gt; из трёх ссылок. После шапки добавь &lt;code&gt;&amp;lt;main&amp;gt;&lt;/code&gt; с заголовком &lt;code&gt;&amp;lt;h1&amp;gt;&lt;/code&gt;.',
+      hint: 'Структура: &lt;header&gt; → &lt;a class="logo"&gt; + &lt;nav&gt;&lt;ul&gt;&lt;li&gt;&lt;a&gt;… ; затем &lt;main&gt;&lt;h1&gt;…&lt;/h1&gt;&lt;/main&gt;.',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Портфолио</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; background: #23272e; }
+    .logo { color: #ffb454; font-weight: 700; font-size: 20px; text-decoration: none; }
+    .nav-list { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-list a { color: #cfd3d8; text-decoration: none; }
+    main { padding: 40px; }
+  </style>
+</head>
+<body>
+  <!-- <header> с логотипом и <nav>, затем <main> с <h1> -->
+
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Портфолио</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; background: #23272e; }
+    .logo { color: #ffb454; font-weight: 700; font-size: 20px; text-decoration: none; }
+    .nav-list { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .nav-list a { color: #cfd3d8; text-decoration: none; }
+    main { padding: 40px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="#">Моё портфолио</a>
+    <nav class="nav">
+      <ul class="nav-list">
+        <li><a href="#about">Обо мне</a></li>
+        <li><a href="#works">Работы</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Привет, я веб-разработчик</h1>
+  </main>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть тег &lt;header&gt;', fn: c => !!c.q('header') },
+        { label: 'В шапке есть логотип &lt;a class="logo"&gt; с текстом', fn: c => { const a = c.q('header a.logo'); return !!a && a.textContent.trim().length > 0; } },
+        { label: 'В шапке есть &lt;nav&gt; со списком &lt;ul&gt;', fn: c => !!c.q('header nav ul') },
+        { label: 'В навигации минимум 3 ссылки', fn: c => c.qa('header nav ul li a').length >= 3 },
+        { label: 'После шапки есть &lt;main&gt; с &lt;h1&gt;', fn: c => !!c.q('main h1') }
+      ]
+    },
+    {
+      id: 's2',
+      title: 'Flex-меню',
+      desc: 'Сделай меню-список &lt;code&gt;ul.nav-list&lt;/code&gt; горизонтальным: &lt;code&gt;display: flex&lt;/code&gt;, &lt;code&gt;gap: 30px&lt;/code&gt;, &lt;code&gt;list-style: none&lt;/code&gt;, &lt;code&gt;padding: 0&lt;/code&gt;, &lt;code&gt;margin: 0&lt;/code&gt;. Ссылкам задай цвет &lt;code&gt;#cfd3d8&lt;/code&gt;, &lt;code&gt;text-decoration: none&lt;/code&gt;, &lt;code&gt;transition: 0.25s&lt;/code&gt;, а при &lt;code&gt;:hover&lt;/code&gt; — цвет &lt;code&gt;#ffb454&lt;/code&gt;.',
+      hint: '.nav-list { display: flex; gap: 30px; list-style: none; padding: 0; margin: 0; } .nav-list a { color: #cfd3d8; text-decoration: none; transition: 0.25s; } .nav-list a:hover { color: #ffb454; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Меню</title>
+  <style>
+    body { margin: 0; background: #1b1e23; font-family: Arial, sans-serif; padding: 20px; }
+    .nav-list { /* flex и отступы */ }
+    .nav-list a { /* стили ссылок */ }
+  </style>
+</head>
+<body>
+  <ul class="nav-list">
+    <li><a href="#">Обо мне</a></li>
+    <li><a href="#">Работы</a></li>
+    <li><a href="#">Контакты</a></li>
+  </ul>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Меню</title>
+  <style>
+    body { margin: 0; background: #1b1e23; font-family: Arial, sans-serif; padding: 20px; }
+    .nav-list {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .nav-list a {
+      color: #cfd3d8;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s;
+    }
+    .nav-list a:hover {
+      color: #ffb454;
+    }
+  </style>
+</head>
+<body>
+  <ul class="nav-list">
+    <li><a href="#">Обо мне</a></li>
+    <li><a href="#">Работы</a></li>
+    <li><a href="#">Контакты</a></li>
+  </ul>
+</body>
+</html>`,
+      checks: [
+        { label: 'ul.nav-list — flex-контейнер', fn: c => { const s = c.cs('ul.nav-list'); return !!s && s.display === 'flex'; } },
+        { label: 'gap: 30px', fn: c => { const s = c.cs('ul.nav-list'); return !!s && s.gap === '30px'; } },
+        { label: 'У списка убраны маркеры (list-style: none)', fn: c => { const s = c.cs('ul.nav-list'); return !!s && s.listStyleType === 'none'; } },
+        { label: 'У списка нет отступа слева (padding: 0)', fn: c => { const s = c.cs('ul.nav-list'); return !!s && s.paddingLeft === '0px'; } },
+        { label: 'Ссылки без подчёркивания, цвет #cfd3d8', fn: c => { const s = c.cs('ul.nav-list a'); return !!s && s.textDecorationLine === 'none' && s.color === 'rgb(207, 211, 216)'; } },
+        { label: 'У ссылок плавный переход transition (0.25s)', fn: c => { const s = c.cs('ul.nav-list a'); return !!s && s.transitionDuration === '0.25s'; } },
+        { label: ':hover меняет цвет ссылки на #ffb454', fn: c => /:hover[^{]*\{[^}]*(^|[;{\s])color\s*:\s*(rgb\(\s*255,\s*180,\s*84\s*\)|#ffb454)/i.test(c.css) }
+      ]
+    },
+    {
+      id: 's3',
+      title: 'Hero-блок',
+      desc: 'Оформи секцию &lt;code&gt;.hero&lt;/code&gt;: высота &lt;code&gt;400px&lt;/code&gt;, фон &lt;code&gt;#23272e&lt;/code&gt;, содержимое по центру и по горизонтали, и по вертикали через flex (&lt;code&gt;display: flex; justify-content: center; align-items: center; flex-direction: column&lt;/code&gt;). Кнопке &lt;code&gt;.btn&lt;/code&gt; задай фон, внутренние отступы и скругление.',
+      hint: '.hero { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 400px; background: #23272e; } .btn { background: #e3a857; padding: 14px 28px; border-radius: 10px; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Hero</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .hero { /* flex, высота, фон, центрирование */ }
+    .btn { /* кнопка */ }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>Привет, я Иван</h1>
+    <p>Верстаю красивые и адаптивные сайты</p>
+    <a href="#works" class="btn">Смотреть работы</a>
+  </section>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Hero</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 400px;
+      background: #23272e;
+      text-align: center;
+    }
+    .btn {
+      background: #e3a857;
+      color: #1a1408;
+      padding: 14px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>Привет, я Иван</h1>
+    <p>Верстаю красивые и адаптивные сайты</p>
+    <a href="#works" class="btn">Смотреть работы</a>
+  </section>
+</body>
+</html>`,
+      checks: [
+        { label: '.hero — flex-контейнер', fn: c => { const s = c.cs('.hero'); return !!s && s.display === 'flex'; } },
+        { label: 'justify-content: center', fn: c => { const s = c.cs('.hero'); return !!s && s.justifyContent === 'center'; } },
+        { label: 'align-items: center', fn: c => { const s = c.cs('.hero'); return !!s && s.alignItems === 'center'; } },
+        { label: 'flex-direction: column (элементы идут друг под другом)', fn: c => { const s = c.cs('.hero'); return !!s && s.flexDirection === 'column'; } },
+        { label: 'Высота .hero — 400px', fn: c => { const s = c.cs('.hero'); return !!s && s.height === '400px'; } },
+        { label: 'Фон .hero — #23272e', fn: c => { const s = c.cs('.hero'); return !!s && s.backgroundColor === 'rgb(35, 39, 46)'; } },
+        { label: 'Внутри .hero есть h1, p и ссылка .btn', fn: c => !!c.q('.hero h1') && !!c.q('.hero p') && !!c.q('.hero a.btn') },
+        { label: 'У .btn есть фон и внутренние отступы', fn: c => { const s = c.cs('.btn'); return !!s && s.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(s.paddingLeft) > 0 && parseFloat(s.paddingTop) > 0; } }
+      ]
+    },
+    {
+      id: 's4',
+      title: 'Карточка «Об авторе»',
+      desc: 'Сверстай блок «Об авторе»: &lt;code&gt;.about&lt;/code&gt; — &lt;code&gt;display: flex&lt;/code&gt;, &lt;code&gt;gap: 40px&lt;/code&gt;, &lt;code&gt;align-items: center&lt;/code&gt;. Фотографии &lt;code&gt;.photo&lt;/code&gt; задай &lt;code&gt;width: 200px; height: 200px; border-radius: 50%; object-fit: cover&lt;/code&gt;. Внутри &lt;code&gt;.about-text&lt;/code&gt; должны быть заголовок &lt;code&gt;h2&lt;/code&gt; и абзац &lt;code&gt;p&lt;/code&gt;.',
+      hint: '.about { display: flex; gap: 40px; align-items: center; } .photo { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Об авторе</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .about { /* flex, gap, выравнивание */ }
+    .photo { /* размеры, круг, object-fit */ }
+    .about-text h2 { margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <section class="about">
+    <img class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23565e6b'/%3E%3Ccircle cx='200' cy='160' r='80' fill='%23c9ced6'/%3E%3Crect x='80' y='260' width='240' height='160' rx='80' fill='%23c9ced6'/%3E%3C/svg%3E" alt="Фото автора">
+    <div class="about-text">
+      <h2>Обо мне</h2>
+      <p>Меня зовут Иван, я начинающий веб-разработчик. Люблю превращать макеты в живые страницы.</p>
+    </div>
+  </section>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Об авторе</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .about {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+    }
+    .photo {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .about-text h2 { margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <section class="about">
+    <img class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23565e6b'/%3E%3Ccircle cx='200' cy='160' r='80' fill='%23c9ced6'/%3E%3Crect x='80' y='260' width='240' height='160' rx='80' fill='%23c9ced6'/%3E%3C/svg%3E" alt="Фото автора">
+    <div class="about-text">
+      <h2>Обо мне</h2>
+      <p>Меня зовут Иван, я начинающий веб-разработчик. Люблю превращать макеты в живые страницы.</p>
+    </div>
+  </section>
+</body>
+</html>`,
+      checks: [
+        { label: '.about — display: flex', fn: c => { const s = c.cs('.about'); return !!s && s.display === 'flex'; } },
+        { label: 'gap: 40px и align-items: center', fn: c => { const s = c.cs('.about'); return !!s && s.gap === '40px' && s.alignItems === 'center'; } },
+        { label: 'Фото 200×200px', fn: c => { const s = c.cs('.photo'); return !!s && s.width === '200px' && s.height === '200px'; } },
+        { label: 'Фото круглое (border-radius: 50%)', fn: c => { const s = c.cs('.photo'); return !!s && s.borderRadius === '50%'; } },
+        { label: 'object-fit: cover (фото не искажается)', fn: c => { const s = c.cs('.photo'); return !!s && s.objectFit === 'cover'; } },
+        { label: 'В .about-text есть h2 и p', fn: c => !!c.q('.about-text h2') && !!c.q('.about-text p') }
+      ]
+    },
+    {
+      id: 's5',
+      title: 'Сетка работ (CSS Grid)',
+      desc: 'Сделай галерею &lt;code&gt;.works&lt;/code&gt; из шести карточек &lt;code&gt;.work&lt;/code&gt;: &lt;code&gt;display: grid&lt;/code&gt;, &lt;code&gt;grid-template-columns: repeat(3, 1fr)&lt;/code&gt;, &lt;code&gt;gap: 20px&lt;/code&gt;. Карточкам задай высоту &lt;code&gt;160px&lt;/code&gt;, фон и скругление углов.',
+      hint: '.works { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; } .work { height: 160px; background: #2c323a; border-radius: 12px; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Работы</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .works { /* grid */ }
+    .work { /* карточка */ }
+  </style>
+</head>
+<body>
+  <div class="works">
+    <div class="work">Проект 1</div>
+    <div class="work">Проект 2</div>
+    <div class="work">Проект 3</div>
+    <div class="work">Проект 4</div>
+    <div class="work">Проект 5</div>
+    <div class="work">Проект 6</div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Работы</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .works {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .work {
+      height: 160px;
+      background: #2c323a;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="works">
+    <div class="work">Проект 1</div>
+    <div class="work">Проект 2</div>
+    <div class="work">Проект 3</div>
+    <div class="work">Проект 4</div>
+    <div class="work">Проект 5</div>
+    <div class="work">Проект 6</div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.works — grid-контейнер', fn: c => { const s = c.cs('.works'); return !!s && s.display === 'grid'; } },
+        { label: 'Три колонки (grid-template-columns: repeat(3, 1fr))', fn: c => { const s = c.cs('.works'); return !!s && s.gridTemplateColumns.trim().split(/\s+/).length === 3; } },
+        { label: 'gap: 20px', fn: c => { const s = c.cs('.works'); return !!s && s.rowGap === '20px' && s.columnGap === '20px'; } },
+        { label: 'Шесть карточек .work', fn: c => c.qa('.works .work').length === 6 },
+        { label: 'Высота карточки 160px и есть фон', fn: c => { const s = c.cs('.work'); return !!s && s.height === '160px' && s.backgroundColor !== 'rgba(0, 0, 0, 0)'; } }
+      ]
+    },
+    {
+      id: 's6',
+      title: 'Фиксированная шапка',
+      desc: 'Закрепи шапку &lt;code&gt;.header&lt;/code&gt; поверх страницы: &lt;code&gt;position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 100&lt;/code&gt; и задай ей фон. Чтобы шапка не перекрывала контент, у &lt;code&gt;body&lt;/code&gt; обнули &lt;code&gt;margin&lt;/code&gt; и задай &lt;code&gt;padding-top: 70px&lt;/code&gt;.',
+      hint: 'body { margin: 0; padding-top: 70px; } .header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 100; background: #23272e; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Фиксированная шапка</title>
+  <style>
+    /* body: обнули margin и добавь padding-top под шапку */
+    body { background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .header { /* fixed ... */ }
+  </style>
+</head>
+<body>
+  <header class="header">Моё портфолио</header>
+  <main>
+    <h1>Контент страницы</h1>
+    <p>Шапка должна оставаться на месте при прокрутке.</p>
+  </main>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Фиксированная шапка</title>
+  <style>
+    body {
+      margin: 0;
+      padding-top: 70px;
+      background: #1b1e23;
+      color: #e6e8eb;
+      font-family: Arial, sans-serif;
+    }
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      z-index: 100;
+      background: #23272e;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+    main { padding: 20px 24px; }
+  </style>
+</head>
+<body>
+  <header class="header">Моё портфолио</header>
+  <main>
+    <h1>Контент страницы</h1>
+    <p>Шапка должна оставаться на месте при прокрутке.</p>
+  </main>
+</body>
+</html>`,
+      checks: [
+        { label: '.header закреплена (position: fixed)', fn: c => { const s = c.cs('.header'); return !!s && s.position === 'fixed'; } },
+        { label: 'top: 0 и left: 0', fn: c => { const s = c.cs('.header'); return !!s && s.top === '0px' && s.left === '0px'; } },
+        { label: 'Ширина шапки — 100%', fn: c => { const s = c.cs('.header'); return !!s && Math.abs(parseFloat(s.width) - c.win.document.documentElement.clientWidth) <= 1; } },
+        { label: 'Высота 70px, z-index: 100 и есть фон', fn: c => { const s = c.cs('.header'); return !!s && s.height === '70px' && s.zIndex === '100' && s.backgroundColor !== 'rgba(0, 0, 0, 0)'; } },
+        { label: 'У body: margin 0 и padding-top 70px', fn: c => { const s = c.cs('body'); return !!s && s.marginTop === '0px' && s.marginLeft === '0px' && s.paddingTop === '70px'; } }
+      ]
+    },
+    {
+      id: 's7',
+      title: 'Плавные переходы и :hover',
+      desc: 'Оформи карточку &lt;code&gt;.project-card&lt;/code&gt;: скругли углы &lt;code&gt;border-radius: 12px&lt;/code&gt;, добавь фон и &lt;code&gt;transition: transform 0.3s ease, box-shadow 0.3s ease&lt;/code&gt;. При наведении &lt;code&gt;:hover&lt;/code&gt; карточка должна приподниматься (&lt;code&gt;transform: translateY(-8px)&lt;/code&gt;) и получать тень (&lt;code&gt;box-shadow&lt;/code&gt;).',
+      hint: '.project-card { border-radius: 12px; background: #23272e; transition: transform 0.3s ease, box-shadow 0.3s ease; } .project-card:hover { transform: translateY(-8px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Карточка проекта</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .project-card { /* скругление, фон, transition, :hover */ }
+  </style>
+</head>
+<body>
+  <div class="project-card">
+    <h3>Интернет-магазин</h3>
+    <p>Вёрстка по макету из Figma</p>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Карточка проекта</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .project-card {
+      padding: 24px;
+      border-radius: 12px;
+      background: #23272e;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="project-card">
+    <h3>Интернет-магазин</h3>
+    <p>Вёрстка по макету из Figma</p>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: 'border-radius: 12px', fn: c => { const s = c.cs('.project-card'); return !!s && s.borderRadius === '12px'; } },
+        { label: 'transition для transform и box-shadow (0.3s)', fn: c => { const s = c.cs('.project-card'); return !!s && s.transitionDuration.indexOf('0.3s') !== -1 && /transform/.test(s.transitionProperty) && /box-shadow/.test(s.transitionProperty); } },
+        { label: ':hover поднимает карточку (transform)', fn: c => /:hover[^{]*\{[^}]*transform/i.test(c.css) },
+        { label: ':hover добавляет тень (box-shadow)', fn: c => /:hover[^{]*\{[^}]*box-shadow/i.test(c.css) },
+        { label: 'У карточки есть фон', fn: c => { const s = c.cs('.project-card'); return !!s && s.backgroundColor !== 'rgba(0, 0, 0, 0)'; } }
+      ]
+    },
+    {
+      id: 's8',
+      title: 'Адаптив под мобильные',
+      desc: 'Добавь медиа-запрос &lt;code&gt;@media (max-width: 768px)&lt;/code&gt;: на экранах до 768px сетка &lt;code&gt;.works&lt;/code&gt; должна становиться в одну колонку (&lt;code&gt;grid-template-columns: 1fr&lt;/code&gt;), а высота шапки &lt;code&gt;.header&lt;/code&gt; — уменьшаться до &lt;code&gt;60px&lt;/code&gt;.',
+      hint: '@media (max-width: 768px) { .header { height: 60px; } .works { grid-template-columns: 1fr; } }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Адаптив</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .header { height: 80px; background: #23272e; }
+    .works {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .work { height: 160px; background: #2c323a; border-radius: 12px; }
+
+    /* медиа-запрос для ширины 768px и меньше */
+
+  </style>
+</head>
+<body>
+  <header class="header">Портфолио</header>
+  <div class="works">
+    <div class="work"></div>
+    <div class="work"></div>
+    <div class="work"></div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Адаптив</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; }
+    .header { height: 80px; background: #23272e; }
+    .works {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .work { height: 160px; background: #2c323a; border-radius: 12px; }
+
+    @media (max-width: 768px) {
+      .header {
+        height: 60px;
+      }
+      .works {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">Портфолио</header>
+  <div class="works">
+    <div class="work"></div>
+    <div class="work"></div>
+    <div class="work"></div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @media с max-width: 768px', fn: c => c.media.some(m => /max-width\s*:\s*768px/.test(m.cond)) },
+        { label: 'Внутри @media .works становится в одну колонку', fn: c => c.media.some(m => /max-width\s*:\s*768px/.test(m.cond) && /\.works[^{]*\{[^}]*grid-template-columns\s*:\s*(1fr|100%|repeat\(\s*1\s*,)/i.test(m.text)) },
+        { label: 'Внутри @media .header уменьшается до 60px', fn: c => c.media.some(m => /max-width\s*:\s*768px/.test(m.cond) && /\.header[^{]*\{[^}]*height\s*:\s*60px/i.test(m.text)) }
+      ]
+    },
+    {
+      id: 's9',
+      title: 'Форма обратной связи',
+      desc: 'Сверстай форму &lt;code&gt;.contact-form&lt;/code&gt;: поле email (&lt;code&gt;input type="email"&lt;/code&gt;), большое поле &lt;code&gt;textarea&lt;/code&gt; и кнопку &lt;code&gt;button&lt;/code&gt;. Оба поля сделай обязательными (&lt;code&gt;required&lt;/code&gt;) и добавь к ним &lt;code&gt;label&lt;/code&gt;. Стили полей: &lt;code&gt;width: 100%; padding: 12px; border: 1px solid #444; border-radius: 8px; background: #14171a; color: #e6e8eb&lt;/code&gt;. При фокусе (&lt;code&gt;:focus&lt;/code&gt;) — &lt;code&gt;border-color: #ffb454&lt;/code&gt; и &lt;code&gt;outline: none&lt;/code&gt;.',
+      hint: 'Поля: input[type="email"] и textarea с атрибутом required. В стилях: .contact-form input, .contact-form textarea { ... } и .contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: #ffb454; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Контакты</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .contact-form { max-width: 420px; }
+    .contact-form label { display: block; margin: 14px 0 6px; }
+    .contact-form input,
+    .contact-form textarea { /* стили полей */ }
+    .contact-form button { /* кнопка */ }
+  </style>
+</head>
+<body>
+  <form class="contact-form">
+    <!-- label, input email, textarea, button -->
+  </form>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Контакты</title>
+  <style>
+    body { margin: 0; background: #1b1e23; color: #e6e8eb; font-family: Arial, sans-serif; padding: 40px; }
+    .contact-form { max-width: 420px; }
+    .contact-form label { display: block; margin: 14px 0 6px; }
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: #14171a;
+      color: #e6e8eb;
+      font: inherit;
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      outline: none;
+      border-color: #ffb454;
+    }
+    .contact-form button {
+      margin-top: 18px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 8px;
+      background: #e3a857;
+      color: #1a1408;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <form class="contact-form">
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@example.com" required>
+
+    <label for="message">Сообщение</label>
+    <textarea id="message" rows="4" placeholder="Ваше сообщение" required></textarea>
+
+    <button type="submit">Отправить</button>
+  </form>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть форма .contact-form', fn: c => !!c.q('form.contact-form') },
+        { label: 'Есть обязательное поле email (required)', fn: c => { const i = c.q('.contact-form input[type="email"]'); return !!i && i.hasAttribute('required'); } },
+        { label: 'Есть обязательное поле textarea (required)', fn: c => { const t = c.q('.contact-form textarea'); return !!t && t.hasAttribute('required'); } },
+        { label: 'Есть кнопка button', fn: c => !!c.q('.contact-form button') },
+        { label: 'У полей есть подписи label (минимум 2)', fn: c => c.qa('.contact-form label').length >= 2 },
+        { label: 'Поля: padding 12px, рамка 1px solid #444, скругление 8px', fn: c => { const s = c.cs('.contact-form input'); return !!s && s.paddingTop === '12px' && s.borderTopWidth === '1px' && s.borderTopStyle === 'solid' && s.borderTopColor === 'rgb(68, 68, 68)' && s.borderRadius === '8px'; } },
+        { label: 'Поля: фон #14171a и цвет текста #e6e8eb', fn: c => { const s = c.cs('.contact-form input'); return !!s && s.backgroundColor === 'rgb(20, 23, 26)' && s.color === 'rgb(230, 232, 235)'; } },
+        { label: ':focus меняет цвет рамки на #ffb454 и убирает outline', fn: c => /:focus[^{]*\{[^}]*(border-color\s*:\s*(rgb\(\s*255,\s*180,\s*84\s*\)|#ffb454))[^}]*\}/i.test(c.css) && /:focus[^{]*\{[^}]*outline\s*:\s*(none|0)/i.test(c.css) }
+      ]
+    }
+  ],
+
+  third: [
+    {
+      id: 't1',
+      title: 'Поворот и масштаб',
+      desc: 'Для квадрата &lt;code&gt;.box&lt;/code&gt; задай &lt;code&gt;transform: rotate(15deg) scale(1.2)&lt;/code&gt;, точку трансформации &lt;code&gt;transform-origin: top left&lt;/code&gt; и плавный переход &lt;code&gt;transition: transform 0.4s&lt;/code&gt;. При наведении (&lt;code&gt;.box:hover&lt;/code&gt;) квадрат должен поворачиваться на &lt;code&gt;rotate(45deg)&lt;/code&gt;.',
+      hint: '.box { transform: rotate(15deg) scale(1.2); transform-origin: top left; transition: transform 0.4s; } .box:hover { transform: rotate(45deg); }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Трансформации</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .box {
+      width: 140px;
+      height: 140px;
+      background: #e3a857;
+      border-radius: 16px;
+      /* transform, transform-origin, transition, :hover */
+    }
+  </style>
+</head>
+<body>
+  <div class="box"></div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Трансформации</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .box {
+      width: 140px;
+      height: 140px;
+      background: #e3a857;
+      border-radius: 16px;
+      transform: rotate(15deg) scale(1.2);
+      transform-origin: top left;
+      transition: transform 0.4s;
+    }
+    .box:hover {
+      transform: rotate(45deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="box"></div>
+</body>
+</html>`,
+      checks: [
+        { label: 'К .box применена трансформация (rotate + scale)', fn: c => { const s = c.cs('.box'); return !!s && s.transform !== 'none' && s.transform.indexOf('matrix(') === 0; } },
+        { label: 'transform-origin: top left', fn: c => { const s = c.cs('.box'); return !!s && s.transformOrigin === '0px 0px'; } },
+        { label: 'transition: transform 0.4s', fn: c => { const s = c.cs('.box'); return !!s && s.transitionDuration.indexOf('0.4s') !== -1 && /transform/.test(s.transitionProperty); } },
+        { label: ':hover поворачивает квадрат на 45deg', fn: c => /:hover[^{]*\{[^}]*rotate\(\s*45deg\s*\)/i.test(c.css) }
+      ]
+    },
+    {
+      id: 't2',
+      title: '3D-перспектива и rotateY',
+      desc: 'Сцене &lt;code&gt;.scene&lt;/code&gt; задай &lt;code&gt;perspective: 800px&lt;/code&gt;. Карточке &lt;code&gt;.card&lt;/code&gt; — &lt;code&gt;transform: rotateY(35deg)&lt;/code&gt; и &lt;code&gt;transition: transform 0.6s&lt;/code&gt;. При наведении на сцену (&lt;code&gt;.scene:hover .card&lt;/code&gt;) карточка должна повернуться в &lt;code&gt;rotateY(0deg)&lt;/code&gt;.',
+      hint: '.scene { perspective: 800px; } .card { transform: rotateY(35deg); transition: transform 0.6s; } .scene:hover .card { transform: rotateY(0deg) rotateX(10deg); }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-перспектива</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .scene { /* perspective */ }
+    .card {
+      width: 200px;
+      height: 280px;
+      background: linear-gradient(160deg, #e3a857, #b8742c);
+      border-radius: 16px;
+      /* transform и transition */
+    }
+    /* .scene:hover .card */
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card"></div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-перспектива</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .scene {
+      perspective: 800px;
+    }
+    .card {
+      width: 200px;
+      height: 280px;
+      background: linear-gradient(160deg, #e3a857, #b8742c);
+      border-radius: 16px;
+      transform: rotateY(35deg);
+      transition: transform 0.6s;
+    }
+    .scene:hover .card {
+      transform: rotateY(0deg) rotateX(10deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card"></div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.scene создаёт перспективу 800px', fn: c => { const s = c.cs('.scene'); return !!s && s.perspective === '800px'; } },
+        { label: '.card повёрнута в 3D (rotateY)', fn: c => { const s = c.cs('.card'); return !!s && s.transform.indexOf('matrix3d(') === 0; } },
+        { label: 'transition: transform 0.6s', fn: c => { const s = c.cs('.card'); return !!s && s.transitionDuration.indexOf('0.6s') !== -1; } },
+        { label: 'При :hover карточка поворачивается в rotateY(0deg)', fn: c => /:hover[^{]*\{[^}]*rotateY\(\s*-?0deg\s*\)/i.test(c.css) }
+      ]
+    },
+    {
+      id: 't3',
+      title: 'Объёмная карточка (две стороны)',
+      desc: 'Сделай переворачивающуюся карточку: &lt;code&gt;.flip&lt;/code&gt; — &lt;code&gt;perspective: 1000px&lt;/code&gt;; у &lt;code&gt;.flip-inner&lt;/code&gt; — &lt;code&gt;transform-style: preserve-3d&lt;/code&gt; и &lt;code&gt;transition: transform 0.8s&lt;/code&gt;; при наведении &lt;code&gt;.flip:hover .flip-inner&lt;/code&gt; — &lt;code&gt;transform: rotateY(180deg)&lt;/code&gt;. Граням &lt;code&gt;.front&lt;/code&gt; и &lt;code&gt;.back&lt;/code&gt; задай &lt;code&gt;backface-visibility: hidden&lt;/code&gt;, а заднюю сторону (`.back`) разверни: &lt;code&gt;transform: rotateY(180deg)&lt;/code&gt;.',
+      hint: '.flip { perspective: 1000px; } .flip-inner { transform-style: preserve-3d; transition: transform 0.8s; } .flip:hover .flip-inner { transform: rotateY(180deg); } .front, .back { backface-visibility: hidden; } .back { transform: rotateY(180deg); }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-карточка</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; font-family: Arial, sans-serif; }
+    .flip { /* perspective */ }
+    .flip-inner {
+      position: relative;
+      width: 240px;
+      height: 320px;
+      /* 3D и transition */
+    }
+    .front, .back {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      /* скрыть обратную сторону */
+    }
+    .front { background: #e3a857; color: #1a1408; }
+    .back { background: #2c323a; color: #e6e8eb; /* развернуть заднюю сторону */ }
+    /* .flip:hover .flip-inner */
+  </style>
+</head>
+<body>
+  <div class="flip">
+    <div class="flip-inner">
+      <div class="front">Front</div>
+      <div class="back">Back</div>
+    </div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-карточка</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; font-family: Arial, sans-serif; }
+    .flip {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 240px;
+      height: 320px;
+      transform-style: preserve-3d;
+      transition: transform 0.8s;
+    }
+    .front, .back {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      backface-visibility: hidden;
+    }
+    .front { background: #e3a857; color: #1a1408; }
+    .back { background: #2c323a; color: #e6e8eb; transform: rotateY(180deg); }
+    .flip:hover .flip-inner {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="flip">
+    <div class="flip-inner">
+      <div class="front">Front</div>
+      <div class="back">Back</div>
+    </div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.flip создаёт перспективу 1000px', fn: c => { const s = c.cs('.flip'); return !!s && s.perspective === '1000px'; } },
+        { label: '.flip-inner сохраняет 3D (transform-style: preserve-3d)', fn: c => { const s = c.cs('.flip-inner'); return !!s && s.transformStyle === 'preserve-3d'; } },
+        { label: 'transition: transform 0.8s у .flip-inner', fn: c => { const s = c.cs('.flip-inner'); return !!s && s.transitionDuration.indexOf('0.8s') !== -1; } },
+        { label: 'Грани скрывают обратную сторону (backface-visibility: hidden)', fn: c => { const a = c.cs('.front'), b = c.cs('.back'); return !!a && !!b && a.backfaceVisibility === 'hidden' && b.backfaceVisibility === 'hidden'; } },
+        { label: '.back развёрнута на 180deg', fn: c => { const s = c.cs('.back'); return !!s && s.transform.indexOf('matrix3d(') === 0; } },
+        { label: 'При :hover .flip-inner поворачивается на rotateY(180deg)', fn: c => /:hover[^{]*\{[^}]*rotateY\(\s*-?180deg\s*\)/i.test(c.css) }
+      ]
+    },
+    {
+      id: 't4',
+      title: 'Анимация @keyframes — прыгающий мяч',
+      desc: 'Опиши покадровую анимацию &lt;code&gt;@keyframes bounce&lt;/code&gt;: в &lt;code&gt;0%&lt;/code&gt; и &lt;code&gt;100%&lt;/code&gt; — &lt;code&gt;transform: translateY(0)&lt;/code&gt;, в &lt;code&gt;50%&lt;/code&gt; — &lt;code&gt;transform: translateY(-60px)&lt;/code&gt;. Мячу &lt;code&gt;.ball&lt;/code&gt; задай &lt;code&gt;animation: bounce 0.8s ease-in-out infinite&lt;/code&gt;.',
+      hint: '@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-60px); } } .ball { animation: bounce 0.8s ease-in-out infinite; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Анимация</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 80px; background: #14171a; }
+    .ball {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #e3a857;
+      /* animation */
+    }
+
+    /* @keyframes bounce */
+  </style>
+</head>
+<body>
+  <div class="ball"></div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Анимация</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 80px; background: #14171a; }
+    .ball {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #e3a857;
+      animation: bounce 0.8s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-60px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ball"></div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @keyframes с именем bounce', fn: c => !!c.keyframes['bounce'] },
+        { label: 'В кадрах есть translateY(-60px)', fn: c => !!c.keyframes['bounce'] && /translateY\(\s*-60px\s*\)/i.test(c.keyframes['bounce'].text) },
+        { label: 'К .ball подключена анимация bounce', fn: c => { const s = c.cs('.ball'); return !!s && /\bbounce\b/.test(s.animationName); } },
+        { label: 'Длительность 0.8s', fn: c => { const s = c.cs('.ball'); return !!s && s.animationDuration === '0.8s'; } },
+        { label: 'Временная функция ease-in-out', fn: c => { const s = c.cs('.ball'); return !!s && s.animationTimingFunction === 'ease-in-out'; } },
+        { label: 'Повторяется бесконечно (infinite)', fn: c => { const s = c.cs('.ball'); return !!s && s.animationIterationCount === 'infinite'; } }
+      ]
+    },
+    {
+      id: 't5',
+      title: 'Задержка, направление и заполнение',
+      desc: 'Создай анимацию &lt;code&gt;fadeIn&lt;/code&gt;: &lt;code&gt;from { opacity: 0; transform: translateX(-40px); }&lt;/code&gt;, &lt;code&gt;to { opacity: 1; transform: translateX(0); }&lt;/code&gt;. Подключи её к &lt;code&gt;.item&lt;/code&gt; строкой &lt;code&gt;animation: fadeIn 0.9s ease-out 0.3s 2 alternate both&lt;/code&gt; (имя, длительность, функция, задержка, количество повторов, направление, заполнение).',
+      hint: '@keyframes fadeIn { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } } .item { animation: fadeIn 0.9s ease-out 0.3s 2 alternate both; }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Параметры анимации</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .item {
+      padding: 24px 40px;
+      background: #23272e;
+      color: #e6e8eb;
+      border-radius: 14px;
+      font: 700 20px Arial, sans-serif;
+      /* animation: fadeIn 0.9s ease-out 0.3s 2 alternate both; */
+    }
+
+    /* @keyframes fadeIn: from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } */
+  </style>
+</head>
+<body>
+  <div class="item">Появляюсь плавно</div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Параметры анимации</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .item {
+      padding: 24px 40px;
+      background: #23272e;
+      color: #e6e8eb;
+      border-radius: 14px;
+      font: 700 20px Arial, sans-serif;
+      animation: fadeIn 0.9s ease-out 0.3s 2 alternate both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="item">Появляюсь плавно</div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @keyframes fadeIn', fn: c => !!c.keyframes['fadeIn'] },
+        { label: 'Кадры задают opacity и translateX(-40px)', fn: c => !!c.keyframes['fadeIn'] && /opacity\s*:/i.test(c.keyframes['fadeIn'].text) && /translateX\(\s*-40px\s*\)/i.test(c.keyframes['fadeIn'].text) },
+        { label: 'Длительность 0.9s, задержка 0.3s, функция ease-out', fn: c => { const s = c.cs('.item'); return !!s && s.animationDuration === '0.9s' && s.animationDelay === '0.3s' && s.animationTimingFunction === 'ease-out'; } },
+        { label: 'Повтор 2 раза', fn: c => { const s = c.cs('.item'); return !!s && s.animationIterationCount === '2'; } },
+        { label: 'Направление alternate', fn: c => { const s = c.cs('.item'); return !!s && s.animationDirection === 'alternate'; } },
+        { label: 'Заполнение both', fn: c => { const s = c.cs('.item'); return !!s && s.animationFillMode === 'both'; } }
+      ]
+    },
+    {
+      id: 't6',
+      title: 'Несколько анимаций одновременно',
+      desc: 'Задай элементу &lt;code&gt;.loader&lt;/code&gt; сразу две анимации: &lt;code&gt;animation: spin 2s linear infinite, pulse 1s ease-in-out infinite;&lt;/code&gt;. &lt;code&gt;@keyframes spin&lt;/code&gt; — поворот от &lt;code&gt;rotate(0deg)&lt;/code&gt; до &lt;code&gt;rotate(360deg)&lt;/code&gt;. &lt;code&gt;@keyframes pulse&lt;/code&gt; — масштаб: &lt;code&gt;0%, 100%&lt;/code&gt; → &lt;code&gt;scale(1)&lt;/code&gt;, &lt;code&gt;50%&lt;/code&gt; → &lt;code&gt;scale(1.25)&lt;/code&gt;.',
+      hint: '.loader { animation: spin 2s linear infinite, pulse 1s ease-in-out infinite; } @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } } @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Несколько анимаций</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .loader {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #e3a857;
+      border-top: 6px solid #2c323a;
+      /* две анимации: spin и pulse */
+    }
+
+    /* @keyframes spin */
+    /* @keyframes pulse */
+  </style>
+</head>
+<body>
+  <div class="loader"></div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Несколько анимаций</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .loader {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #e3a857;
+      border-top: 6px solid #2c323a;
+      animation: spin 2s linear infinite, pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader"></div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @keyframes spin и pulse', fn: c => !!c.keyframes['spin'] && !!c.keyframes['pulse'] },
+        { label: 'spin поворачивает на 360deg', fn: c => !!c.keyframes['spin'] && /rotate\(\s*360deg\s*\)/i.test(c.keyframes['spin'].text) },
+        { label: 'pulse использует scale', fn: c => !!c.keyframes['pulse'] && /scale\(\s*1\.25\s*\)/i.test(c.keyframes['pulse'].text) },
+        { label: '.loader выполняет обе анимации (spin и pulse)', fn: c => { const s = c.cs('.loader'); return !!s && /\bspin\b/.test(s.animationName) && /\bpulse\b/.test(s.animationName); } },
+        { label: 'Длительности 2s и 1s', fn: c => { const s = c.cs('.loader'); return !!s && s.animationDuration === '2s, 1s'; } },
+        { label: 'Обе анимации бесконечные (infinite)', fn: c => { const s = c.cs('.loader'); return !!s && /infinite/.test(s.animationIterationCount) && (s.animationIterationCount.match(/infinite/g) || []).length === 2; } },
+        { label: 'spin — linear, pulse — ease-in-out', fn: c => { const s = c.cs('.loader'); return !!s && s.animationTimingFunction === 'linear, ease-in-out'; } }
+      ]
+    },
+    {
+      id: 't7',
+      title: '3D-куб',
+      desc: 'Собери вращающийся 3D-куб. Сцене &lt;code&gt;.scene&lt;/code&gt; — &lt;code&gt;perspective: 900px&lt;/code&gt;. Кубу &lt;code&gt;.cube&lt;/code&gt; — &lt;code&gt;transform-style: preserve-3d&lt;/code&gt; и &lt;code&gt;animation: spin3d 8s linear infinite&lt;/code&gt;. Шесть граней (200×200px) разверни и отодвинь от центра на 100px через &lt;code&gt;translateZ(100px)&lt;/code&gt;: передняя — &lt;code&gt;translateZ(100px)&lt;/code&gt;, задняя — &lt;code&gt;rotateY(180deg) translateZ(100px)&lt;/code&gt;, правая — &lt;code&gt;rotateY(90deg) translateZ(100px)&lt;/code&gt;, левая — &lt;code&gt;rotateY(-90deg) translateZ(100px)&lt;/code&gt;, верхняя — &lt;code&gt;rotateX(90deg) translateZ(100px)&lt;/code&gt;, нижняя — &lt;code&gt;rotateX(-90deg) translateZ(100px)&lt;/code&gt;. Анимация &lt;code&gt;spin3d&lt;/code&gt;: от &lt;code&gt;rotateX(-20deg) rotateY(0deg)&lt;/code&gt; до &lt;code&gt;rotateX(-20deg) rotateY(360deg)&lt;/code&gt;.',
+      hint: '.scene { perspective: 900px; } .cube { transform-style: preserve-3d; animation: spin3d 8s linear infinite; } .front { transform: translateZ(100px); } .back { transform: rotateY(180deg) translateZ(100px); } .right { transform: rotateY(90deg) translateZ(100px); } .left { transform: rotateY(-90deg) translateZ(100px); } .top { transform: rotateX(90deg) translateZ(100px); } .bottom { transform: rotateX(-90deg) translateZ(100px); }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-куб</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .scene { /* perspective */ }
+    .cube {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      /* transform-style и animation */
+    }
+    .face {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border: 2px solid #e3a857;
+      background: rgba(227, 168, 87, 0.12);
+      box-sizing: border-box;
+    }
+    /* .front, .back, .right, .left, .top, .bottom — расставь грани */
+    /* @keyframes spin3d */
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="cube">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>3D-куб</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; }
+    .scene {
+      perspective: 900px;
+    }
+    .cube {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      transform-style: preserve-3d;
+      animation: spin3d 8s linear infinite;
+    }
+    .face {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border: 2px solid #e3a857;
+      background: rgba(227, 168, 87, 0.12);
+      box-sizing: border-box;
+    }
+    .front  { transform: translateZ(100px); }
+    .back   { transform: rotateY(180deg) translateZ(100px); }
+    .right  { transform: rotateY(90deg) translateZ(100px); }
+    .left   { transform: rotateY(-90deg) translateZ(100px); }
+    .top    { transform: rotateX(90deg) translateZ(100px); }
+    .bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+    @keyframes spin3d {
+      from { transform: rotateX(-20deg) rotateY(0deg); }
+      to   { transform: rotateX(-20deg) rotateY(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="cube">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: '.scene — перспектива 900px', fn: c => { const s = c.cs('.scene'); return !!s && s.perspective === '900px'; } },
+        { label: '.cube сохраняет 3D (transform-style: preserve-3d)', fn: c => { const s = c.cs('.cube'); return !!s && s.transformStyle === 'preserve-3d'; } },
+        { label: 'У .cube анимация spin3d 8s linear infinite', fn: c => { const s = c.cs('.cube'); return !!s && /\bspin3d\b/.test(s.animationName) && s.animationDuration === '8s' && s.animationTimingFunction === 'linear' && s.animationIterationCount === 'infinite'; } },
+        { label: 'Есть @keyframes spin3d с поворотом до rotateY(360deg)', fn: c => !!c.keyframes['spin3d'] && /rotateY\(\s*360deg\s*\)/i.test(c.keyframes['spin3d'].text) },
+        { label: 'Шесть граней, и все они трансформированы', fn: c => { const fs = c.qa('.face'); return fs.length === 6 && fs.every(f => c.win.getComputedStyle(f).transform !== 'none'); } },
+        { label: 'Каждая грань отодвинута через translateZ(100px)', fn: c => (c.css.match(/translateZ\(\s*100px\s*\)/gi) || []).length >= 6 }
+      ]
+    },
+    {
+      id: 't8',
+      title: 'Правильная анимация: только transform',
+      desc: 'Оживи прогресс-бар правильно — только через &lt;code&gt;transform&lt;/code&gt;, без изменения &lt;code&gt;width&lt;/code&gt;. Для &lt;code&gt;.bar-fill&lt;/code&gt; задай &lt;code&gt;transform-origin: left center&lt;/code&gt;, начальное состояние &lt;code&gt;transform: scaleX(0)&lt;/code&gt; и &lt;code&gt;animation: fill 2s ease-out 0.5s forwards&lt;/code&gt;. В &lt;code&gt;@keyframes fill&lt;/code&gt; — от &lt;code&gt;scaleX(0)&lt;/code&gt; до &lt;code&gt;scaleX(1)&lt;/code&gt;. Важно: внутри &lt;code&gt;@keyframes&lt;/code&gt; не должно быть свойств &lt;code&gt;width&lt;/code&gt;, &lt;code&gt;height&lt;/code&gt;, &lt;code&gt;left&lt;/code&gt; или &lt;code&gt;top&lt;/code&gt;.',
+      hint: '.bar-fill { transform-origin: left center; transform: scaleX(0); animation: fill 2s ease-out 0.5s forwards; } @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }',
+      starter: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Прогресс-бар</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; padding: 40px; box-sizing: border-box; }
+    .bar {
+      width: 100%;
+      max-width: 480px;
+      height: 12px;
+      background: #2a2f36;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #c98f3f, #efc07a);
+      /* transform-origin, transform, animation */
+    }
+
+    /* @keyframes fill */
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="bar-fill"></div>
+  </div>
+</body>
+</html>`,
+      solution: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Прогресс-бар</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171a; padding: 40px; box-sizing: border-box; }
+    .bar {
+      width: 100%;
+      max-width: 480px;
+      height: 12px;
+      background: #2a2f36;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #c98f3f, #efc07a);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: fill 2s ease-out 0.5s forwards;
+    }
+
+    @keyframes fill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="bar-fill"></div>
+  </div>
+</body>
+</html>`,
+      checks: [
+        { label: 'Есть @keyframes fill со scaleX(0) и scaleX(1)', fn: c => !!c.keyframes['fill'] && /scaleX\(\s*0\s*\)/i.test(c.keyframes['fill'].text) && /scaleX\(\s*1\s*\)/i.test(c.keyframes['fill'].text) },
+        { label: 'Внутри @keyframes только transform (нет width, height, left, top)', fn: c => !!c.keyframes['fill'] && !/\b(width|height|left|top|margin|padding)\s*:/i.test(c.keyframes['fill'].text.replace(/@keyframes\s+\w+/, '')) },
+        { label: 'У .bar-fill: animation fill 2s ease-out 0.5s forwards', fn: c => { const s = c.cs('.bar-fill'); return !!s && /\bfill\b/.test(s.animationName) && s.animationDuration === '2s' && s.animationTimingFunction === 'ease-out' && s.animationDelay === '0.5s' && s.animationFillMode === 'forwards'; } },
+        { label: 'Начальное состояние — transform: scaleX(0)', fn: c => { const s = c.cs('.bar-fill'); return !!s && s.transform.indexOf('matrix(0,') === 0; } },
+        { label: 'transform-origin слева (left center)', fn: c => { const s = c.cs('.bar-fill'); return !!s && Math.abs(parseFloat(s.transformOrigin)) < 1; } }
+      ]
+    }
+  ]
+};
+
+/* ==================== УТИЛИТЫ ==================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const h = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ==================== ХРАНИЛИЩЕ ==================== */
+const STORE_KEY = 'kakashka_course_v1';
+function defaultState() { return { watched: {}, quiz: {}, solved: {}, drafts: {}, last: null }; }
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && typeof s === 'object') return Object.assign(defaultState(), s);
+    }
+  } catch (e) {}
+  return defaultState();
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ==================== МУЗЫКА ==================== */
+const audio = new Audio();
+audio.preload = 'auto';
+audio.volume = 0.7;
+let trackIdx = 0;
+let musicLoaded = false;
+let resumeMusicAfterVideo = false;
+
+function loadTrack(i) {
+  trackIdx = ((i % MUSIC.length) + MUSIC.length) % MUSIC.length;
+  audio.src = MUSIC[trackIdx].src;
+  musicLoaded = true;
+  $('#trackName').textContent = MUSIC[trackIdx].title;
+  $('#trackName').title = MUSIC[trackIdx].title;
+}
+function updateMusicUI() {
+  const playing = !audio.paused && !audio.ended;
+  $('#musicToggle').classList.toggle('playing', playing);
+  $('#musicLabel').textContent = playing ? 'Выключить музыку' : 'Включить музыку';
+}
+async function toggleMusic() {
+  if (audio.paused) {
+    if (!musicLoaded) loadTrack(trackIdx);
+    try { await audio.play(); } catch (e) {}
+  } else {
+    audio.pause();
+  }
+  updateMusicUI();
+}
+async function nextTrack() {
+  const wasPlaying = !audio.paused;
+  loadTrack(trackIdx + 1);
+  if (wasPlaying) { try { await audio.play(); } catch (e) {} }
+  updateMusicUI();
+}
+audio.addEventListener('ended', () => { loadTrack(trackIdx + 1); audio.play().catch(() => {}); });
+audio.addEventListener('play', updateMusicUI);
+audio.addEventListener('pause', updateMusicUI);
+
+/* ==================== УРОКИ ==================== */
+let activeCourse = 0;
+const TOTAL_LESSONS = COURSES.reduce((n, c) => n + c.lessons.length, 0);
+
+function watchedCount(c) {
+  const w = state.watched[c.key] || {};
+  return c.lessons.filter(l => w[l.n]).length;
+}
+
+function renderCourses() {
+  $('#courseCards').innerHTML = COURSES.map((c, i) => {
+    const done = watchedCount(c);
+    const pct = Math.round(done / c.lessons.length * 100);
+    return `<button class="course-card ${i === activeCourse ? 'active' : ''}" data-ci="${i}">
+      <div class="course-num">Курс ${c.num}</div>
+      <div class="course-name">${h(c.name)}</div>
+      <div class="course-sub">${h(c.subtitle)}</div>
+      <div class="course-meta"><span>${done} из ${c.lessons.length} уроков</span><span>${pct}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </button>`;
+  }).join('');
+}
+
+function renderLessons() {
+  const c = COURSES[activeCourse];
+  const w = state.watched[c.key] || {};
+  $('#courseHead').innerHTML = `
+    <div>
+      <div class="course-num">Курс ${c.num} · ${h(c.name)}</div>
+      <h2>${h(c.subtitle)}</h2>
+    </div>
+    <div class="course-count">Просмотрено ${watchedCount(c)} из ${c.lessons.length}</div>`;
+  $('#lessonsGrid').innerHTML = c.lessons.map((l, i) => {
+    const done = !!w[l.n];
+    const kicker = l.final ? 'Финал' : 'Урок ' + l.n;
+    return `<button class="lesson ${done ? 'done' : ''}" data-li="${i}">
+      <span class="lesson-num">${l.final ? '★' : String(l.n).padStart(2, '0')}</span>
+      <span class="lesson-info">
+        <span class="lesson-kicker">${kicker}${l.hw ? '<span class="badge-hw">ДЗ</span>' : ''}</span>
+        <span class="lesson-title">${h(l.title)}</span>
+      </span>
+      <span class="lesson-check">✓</span>
+    </button>`;
+  }).join('');
+}
+
+function updateHero() {
+  let done = 0;
+  COURSES.forEach(c => { done += watchedCount(c); });
+  const pct = Math.round(done / TOTAL_LESSONS * 100);
+  $('#statTotal').textContent = TOTAL_LESSONS;
+  $('#statDone').textContent = done;
+  $('#statPct').textContent = pct + '%';
+  $('#heroBarFill').style.width = pct + '%';
+  const btn = $('#continueBtn');
+  let target = null;
+  if (state.last && COURSES[state.last.ci] && COURSES[state.last.ci].lessons[state.last.li]) {
+    target = { ci: state.last.ci, li: state.last.li };
+    const c = COURSES[target.ci], l = c.lessons[target.li];
+    btn.textContent = '▶ Продолжить: ' + (l.final ? 'Финал' : 'Урок ' + l.n) + ' · ' + l.title;
+  } else {
+    target = { ci: 0, li: 0 };
+    btn.textContent = '▶ Начать с первого урока';
+  }
+  btn.hidden = false;
+  btn.onclick = () => openLesson(target.ci, target.li);
+}
+
+function refreshLessonsUI() {
+  renderCourses();
+  renderLessons();
+  updateHero();
+}
+
+/* ==================== ПЛЕЕР ==================== */
+let cur = null;
+const player = $('#player');
+const video = $('#video');
+const videoError = $('#videoError');
+
+function isWatched(c, l) { return !!(state.watched[c.key] && state.watched[c.key][l.n]); }
+
+function setWatched(c, l, val) {
+  const w = state.watched[c.key] || (state.watched[c.key] = {});
+  if (val) w[l.n] = true; else delete w[l.n];
+  saveState();
+  refreshLessonsUI();
+  updatePlayerButtons();
+}
+
+function openLesson(ci, li) {
+  const c = COURSES[ci], l = c.lessons[li];
+  cur = { ci, li };
+  state.last = { ci, li };
+  saveState();
+  $('#pCourse').textContent = 'Курс ' + c.num + ' · ' + c.name + ' — ' + c.subtitle;
+  $('#pTitle').textContent = (l.final ? 'Финал' : 'Урок ' + l.n) + ' · ' + l.title;
+  videoError.classList.remove('show');
+  resumeMusicAfterVideo = !audio.paused && !audio.ended;
+  if (resumeMusicAfterVideo) audio.pause();
+  player.hidden = false;
+  document.body.style.overflow = 'hidden';
+  video.src = l.url;
+  video.load();
+  const p = video.play();
+  if (p && p.catch) p.catch(() => {});
+  updatePlayerButtons();
+}
+
+function updatePlayerButtons() {
+  if (!cur) return;
+  const c = COURSES[cur.ci], l = c.lessons[cur.li];
+  const done = isWatched(c, l);
+  const wb = $('#pWatched');
+  wb.textContent = done ? '✓ Просмотрено' : '✓ Отметить просмотренным';
+  $('#pPrev').disabled = cur.li <= 0;
+  $('#pNext').disabled = cur.li >= c.lessons.length - 1;
+}
+
+function goLesson(delta) {
+  if (!cur) return;
+  const c = COURSES[cur.ci];
+  const li = cur.li + delta;
+  if (li >= 0 && li < c.lessons.length) openLesson(cur.ci, li);
+}
+
+function closePlayer() {
+  if (player.hidden) return;
+  video.pause();
+  video.removeAttribute('src');
+  try { video.load(); } catch (e) {}
+  player.hidden = true;
+  document.body.style.overflow = '';
+  cur = null;
+  updateHero();
+  renderCourses();
+  renderLessons();
+  if (resumeMusicAfterVideo) {
+    resumeMusicAfterVideo = false;
+    audio.play().catch(() => {});
+  }
+}
+
+video.addEventListener('ended', () => {
+  if (!cur) return;
+  const c = COURSES[cur.ci], l = c.lessons[cur.li];
+  setWatched(c, l, true);
+});
+video.addEventListener('error', () => {
+  if (player.hidden || !video.getAttribute('src')) return;
+  videoError.classList.add('show');
+});
+
+/* ==================== ПРОВЕРКА ЗНАНИЙ ==================== */
+const quizState = { key: 'first', mode: 'theory', session: null };
+const prac = { idx: 0, results: null, backup: null };
+
+function courseByKey(key) { return COURSES.find(c => c.key === key) || COURSES[0]; }
+
+function renderQuizPills() {
+  $('#quizPills').innerHTML = COURSES.map(c =>
+    `<button class="pill ${c.key === quizState.key ? 'active' : ''}" data-qc="${c.key}">${h(c.name)}<span>${h(c.subtitle)}</span></button>`
+  ).join('');
+}
+
+function refreshQuizMode() {
+  $$('.seg [data-qmode]').forEach(b => b.classList.toggle('active', b.dataset.qmode === quizState.mode));
+  $('#quizTheory').hidden = quizState.mode !== 'theory';
+  $('#pracArea').hidden = quizState.mode !== 'code';
+  if (quizState.mode === 'theory') renderTheory(); else renderPractice();
+}
+
+function switchQuizCourse(key) {
+  quizState.key = key;
+  quizState.session = null;
+  prac.idx = 0;
+  prac.results = null;
+  prac.backup = null;
+  renderQuizPills();
+  refreshQuizMode();
+}
+
+/* ---------- Тест ---------- */
+function startTheory() {
+  const qs = QUIZ[quizState.key];
+  quizState.session = {
+    key: quizState.key,
+    idx: 0,
+    score: 0,
+    answered: false,
+    picked: null,
+    finished: false,
+    order: qs.map(q => shuffle(q.a.map((_, i) => i)))
+  };
+  renderTheory();
+}
+
+function renderTheory() {
+  const box = $('#quizTheory');
+  const key = quizState.key;
+  const qs = QUIZ[key];
+  const c = courseByKey(key);
+  const s = quizState.session && quizState.session.key === key ? quizState.session : null;
+
+  if (!s) {
+    const best = state.quiz[key];
+    box.innerHTML = `<div class="quiz-card intro">
+      <div class="big-ico">📝</div>
+      <h2>Тест по курсу «${h(c.name)}»</h2>
+      <p>${h(c.subtitle)}. ${qs.length} вопросов по пройденному материалу. После каждого ответа — пояснение, почему так.</p>
+      ${best ? `<div class="best">Лучший результат: ${best.score} из ${best.total}</div><br>` : ''}
+      <button class="btn primary" id="startTheory">Начать тест</button>
+    </div>`;
+    $('#startTheory').onclick = startTheory;
+    return;
+  }
+
+  if (s.finished) {
+    const pct = Math.round(s.score / qs.length * 100);
+    let msg;
+    if (pct >= 90) msg = 'Отлично! Материал усвоен на отлично 🎉';
+    else if (pct >= 70) msg = 'Хороший результат, но есть что повторить.';
+    else if (pct >= 50) msg = 'Неплохо, но стоит пересмотреть уроки курса.';
+    else msg = 'Пока слабовато — пересмотри видео курса и попробуй снова.';
+    const best = state.quiz[key];
+    box.innerHTML = `<div class="quiz-card result">
+      <div class="score">${s.score} <small>/ ${qs.length}</small></div>
+      <div class="pct">${pct}%</div>
+      <h3>${msg}</h3>
+      <p>Курс «${h(c.name)}» — ${h(c.subtitle)}</p>
+      ${best ? `<p style="margin-top:8px">Лучший результат: ${best.score} из ${best.total}</p>` : ''}
+      <div class="quiz-foot">
+        <button class="btn" id="restartTheory">↺ Пройти ещё раз</button>
+        <button class="btn primary" id="gotoPractice">💻 К практике с кодом →</button>
+      </div>
+    </div>`;
+    $('#restartTheory').onclick = startTheory;
+    $('#gotoPractice').onclick = () => { quizState.mode = 'code'; refreshQuizMode(); };
+    return;
+  }
+
+  const q = qs[s.idx];
+  const order = s.order[s.idx];
+  const letters = 'АБВГДЕ';
+  box.innerHTML = `<div class="quiz-card">
+    <div class="quiz-top"><span>Тест · ${h(c.name)}</span><span>Вопрос ${s.idx + 1} из ${qs.length} · верно: ${s.score}</span></div>
+    <div class="bar"><i style="width:${Math.round(s.idx / qs.length * 100)}%"></i></div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">${order.map((oi, pos) => {
+      let cls = 'opt';
+      if (s.answered) {
+        if (oi === q.c) cls += ' correct';
+        else if (oi === s.picked) cls += ' wrong';
+        else cls += ' dim';
+      }
+      return `<button class="${cls}" data-opt="${oi}" ${s.answered ? 'disabled' : ''}><span class="key">${letters[pos] || pos + 1}</span><span>${q.a[oi]}</span></button>`;
+    }).join('')}</div>
+    ${s.answered ? `<div class="explain"><b>${s.picked === q.c ? 'Верно!' : 'Не совсем.'}</b> ${q.why}</div>` : ''}
+    <div class="quiz-foot">${s.answered ? `<button class="btn primary" id="nextQ">${s.idx + 1 < qs.length ? 'Следующий вопрос →' : 'Показать результат'}</button>` : ''}</div>
+  </div>`;
+
+  $$('[data-opt]', box).forEach(btn => {
+    btn.onclick = () => {
+      if (s.answered) return;
+      s.answered = true;
+      s.picked = Number(btn.dataset.opt);
+      if (s.picked === q.c) s.score++;
+      renderTheory();
+    };
+  });
+  const next = $('#nextQ', box);
+  if (next) next.onclick = () => {
+    if (s.idx + 1 < qs.length) {
+      s.idx++;
+      s.answered = false;
+      s.picked = null;
+    } else {
+      s.finished = true;
+      const prev = state.quiz[key];
+      if (!prev || s.score > prev.score) state.quiz[key] = { score: s.score, total: qs.length };
+      saveState();
+    }
+    renderTheory();
+  };
+}
+
+/* ---------- Практика: движок проверки ---------- */
+function collectRules(doc) {
+  const out = [];
+  for (const sheet of Array.from(doc.styleSheets)) {
+    let rules;
+    try { rules = sheet.cssRules; } catch (e) { continue; }
+    for (const r of Array.from(rules || [])) out.push(r);
+  }
+  return out;
+}
+
+function writeDoc(frame, code) {
+  const d = frame.contentDocument;
+  d.open();
+  d.write(code);
+  d.close();
+  if (frame.contentDocument.body) void frame.contentDocument.body.offsetHeight;
+}
+
+function makeCtx(frame, code) {
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  const rules = collectRules(doc);
+  const parts = rules.map(r => r.cssText);
+  const keyframes = {};
+  const media = [];
+  for (const r of rules) {
+    if (r.type === 7 || (r.constructor && r.constructor.name === 'CSSKeyframesRule')) {
+      keyframes[r.name] = { text: r.cssText };
+    }
+    if (r.type === 4) {
+      const cond = r.conditionText || (r.media && r.media.mediaText) || '';
+      let text = '';
+      for (const rr of Array.from(r.cssRules || [])) text += rr.cssText + '\n';
+      media.push({ cond, text });
+    }
+  }
+  // инлайновые стили тоже учитываем
+  for (const el of Array.from(doc.querySelectorAll('[style]'))) parts.push(el.getAttribute('style'));
+  const css = parts.join('\n');
+  return {
+    doc, win, code, css, keyframes, media,
+    q: s => doc.querySelector(s),
+    qa: s => Array.from(doc.querySelectorAll(s)),
+    cs: (s, pseudo) => {
+      const el = typeof s === 'string' ? doc.querySelector(s) : s;
+      return el ? win.getComputedStyle(el, pseudo || null) : null;
+    }
+  };
+}
+
+function runChecks(task, code, frame) {
+  let ctx;
+  try { ctx = makeCtx(frame, code); } catch (e) { ctx = null; }
+  return task.checks.map(chk => {
+    let ok = false;
+    try { ok = !!(ctx && chk.fn(ctx)); } catch (e) { ok = false; }
+    return { label: chk.label, ok };
+  });
+}
+
+function currentTask() { return TASKS[quizState.key][prac.idx]; }
+
+function reqsHtml(task) {
+  const res = prac.results;
+  return task.checks.map((chk, i) => {
+    const stateCls = res ? (res[i] && res[i].ok ? 'ok' : 'fail') : '';
+    const icon = res ? (res[i] && res[i].ok ? '✓' : '✕') : (i + 1);
+    return `<li class="req ${stateCls}"><span class="st">${icon}</span><span>${chk.label}</span></li>`;
+  }).join('');
+}
+
+function updateGutter() {
+  const ta = $('#codeArea'), g = $('#gutter');
+  if (!ta || !g) return;
+  const lines = ta.value.split('\n').length;
+  let s = '';
+  for (let i = 1; i <= lines; i++) s += i + (i < lines ? '\n' : '');
+  g.textContent = s;
+  g.scrollTop = ta.scrollTop;
+}
+
+function refreshChips() {
+  const tasks = TASKS[quizState.key];
+  const solved = tasks.filter(t => state.solved[t.id]).length;
+  $$('#pracArea .chip').forEach((chip, i) => {
+    const id = tasks[i].id;
+    const ok = !!state.solved[id];
+    chip.classList.toggle('solved', ok);
+    chip.textContent = (ok ? '✓' : '') + (i + 1);
+  });
+  const cnt = $('#pracCount');
+  if (cnt) cnt.innerHTML = `Решено <b>${solved}</b> из ${tasks.length}`;
+}
+
+function renderPractice() {
+  const area = $('#pracArea');
+  const key = quizState.key;
+  const tasks = TASKS[key];
+  const c = courseByKey(key);
+  if (prac.idx >= tasks.length) prac.idx = 0;
+  const task = tasks[prac.idx];
+  const solvedCount = tasks.filter(t => state.solved[t.id]).length;
+  const draft = state.drafts[task.id] !== undefined ? state.drafts[task.id] : task.starter;
+
+  area.innerHTML = `
+    <div class="task-bar">
+      <div class="chips">${tasks.map((t, i) =>
+        `<button class="chip ${i === prac.idx ? 'active' : ''} ${state.solved[t.id] ? 'solved' : ''}" data-ti="${i}" title="${h(t.title)}">${state.solved[t.id] ? '✓' : ''}${i + 1}</button>`).join('')}</div>
+      <div class="prac-count" id="pracCount">Решено <b>${solvedCount}</b> из ${tasks.length}</div>
+    </div>
+    <div class="task-card">
+      <div class="task-head">
+        <div>
+          <div class="task-kicker">Задание ${prac.idx + 1} из ${tasks.length} · Курс «${h(c.name)}»</div>
+          <h3 class="task-title">${h(task.title)}</h3>
+        </div>
+        <div class="task-actions">
+          <button class="btn ghost mini" id="hintBtn">💡 Подсказка</button>
+          <button class="btn ghost mini" id="solBtn">👁 Показать решение</button>
+          <button class="btn ghost mini" id="resetBtn">↺ Сбросить</button>
+        </div>
+      </div>
+      <div class="task-desc">${task.desc}</div>
+      <ul class="reqs" id="reqList">${reqsHtml(task)}</ul>
+      <div class="note" id="hintBox"><b>Подсказка:</b> ${task.hint}</div>
+      <div class="work">
+        <div class="pane">
+          <div class="pane-head"><span>Редактор кода</span><span>HTML + CSS</span></div>
+          <div class="editor">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <textarea id="codeArea" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Редактор кода"></textarea>
+          </div>
+          <div class="pane-foot">
+            <button class="btn mini" id="runBtn">▶ Запустить</button>
+            <button class="btn primary mini" id="checkBtn">✓ Проверить</button>
+            <span class="kbd-hint">Tab — отступ · Ctrl+Enter — проверить</span>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>Результат</span><span>так выглядит твоя страница</span></div>
+          <iframe class="preview" id="previewFrame" sandbox="allow-same-origin" title="Предпросмотр результата"></iframe>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="task-nav">
+        <button class="btn" id="prevTask" ${prac.idx === 0 ? 'disabled' : ''}>← Предыдущее</button>
+        <button class="btn" id="nextTask" ${prac.idx === tasks.length - 1 ? 'disabled' : ''}>Следующее →</button>
+      </div>
+    </div>`;
+
+  const ta = $('#codeArea');
+  const frame = $('#previewFrame');
+  ta.value = draft;
+  updateGutter();
+  writeDoc(frame, draft);
+
+  let saveTimer = null;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      state.drafts[task.id] = ta.value;
+      saveState();
+    }, 300);
+  }
+
+  function runPreview() {
+    try { writeDoc(frame, ta.value); } catch (e) {}
+  }
+
+  function doCheck() {
+    runPreview();
+    const res = runChecks(task, ta.value, frame);
+    prac.results = res;
+    const list = $('#reqList');
+    Array.from(list.children).forEach((li, i) => {
+      const ok = res[i] && res[i].ok;
+      li.className = 'req ' + (ok ? 'ok' : 'fail');
+      li.querySelector('.st').textContent = ok ? '✓' : '✕';
+    });
+    const passed = res.every(r => r.ok);
+    const okCount = res.filter(r => r.ok).length;
+    const v = $('#verdict');
+    v.className = 'verdict ' + (passed ? 'ok' : 'fail');
+    v.textContent = passed
+      ? '🎉 Задание выполнено! Все условия соблюдены.'
+      : `Пока не всё: выполнено ${okCount} из ${res.length} условий. Посмотри, какие пункты отмечены ✕, и попробуй ещё раз.`;
+    if (passed) {
+      state.solved[task.id] = true;
+      saveState();
+      refreshChips();
+    }
+  }
+
+  ta.addEventListener('input', () => { updateGutter(); persist(); });
+  ta.addEventListener('scroll', () => { $('#gutter').scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.setRangeText('  ', s, en, 'end');
+      updateGutter();
+      persist();
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      doCheck();
+    }
+  });
+
+  $('#runBtn').onclick = runPreview;
+  $('#checkBtn').onclick = doCheck;
+  $('#hintBtn').onclick = () => $('#hintBox').classList.toggle('show');
+  $('#solBtn').onclick = () => {
+    ta.value = task.solution;
+    updateGutter();
+    persist();
+    runPreview();
+  };
+  $('#resetBtn').onclick = () => {
+    ta.value = task.starter;
+    updateGutter();
+    persist();
+    runPreview();
+    prac.results = null;
+    renderPractice();
+  };
+  $('#prevTask').onclick = () => goTask(-1);
+  $('#nextTask').onclick = () => goTask(1);
+}
+
+function goTask(delta) {
+  const tasks = TASKS[quizState.key];
+  const idx = prac.idx + delta;
+  if (idx < 0 || idx >= tasks.length) return;
+  prac.idx = idx;
+  prac.results = null;
+  renderPractice();
+  const card = $('#pracArea');
+  if (card && card.scrollIntoView && window.scrollY > card.offsetTop) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ==================== СОБЫТИЯ И СТАРТ ==================== */
+function switchView(view) {
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  if (view === 'quiz') refreshQuizMode();
+}
+
+$$('.tab-btn').forEach(b => { b.onclick = () => switchView(b.dataset.view); });
+
+$('#courseCards').addEventListener('click', e => {
+  const card = e.target.closest('[data-ci]');
+  if (!card) return;
+  activeCourse = Number(card.dataset.ci);
+  refreshLessonsUI();
+});
+
+$('#lessonsGrid').addEventListener('click', e => {
+  const card = e.target.closest('[data-li]');
+  if (!card) return;
+  openLesson(activeCourse, Number(card.dataset.li));
+});
+
+$$('#player [data-close]').forEach(b => { b.onclick = closePlayer; });
+$('#pPrev').onclick = () => goLesson(-1);
+$('#pNext').onclick = () => goLesson(1);
+$('#pWatched').onclick = () => {
+  if (!cur) return;
+  const c = COURSES[cur.ci], l = c.lessons[cur.li];
+  setWatched(c, l, !isWatched(c, l));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+
+$('#musicToggle').onclick = toggleMusic;
+$('#musicNext').onclick = nextTrack;
+
+$('#quizPills').addEventListener('click', e => {
+  const p = e.target.closest('[data-qc]');
+  if (p && p.dataset.qc !== quizState.key) switchQuizCourse(p.dataset.qc);
+});
+
+$$('.seg [data-qmode]').forEach(b => {
+  b.onclick = () => { quizState.mode = b.dataset.qmode; refreshQuizMode(); };
+});
+
+$('#pracArea').addEventListener('click', e => {
+  const chip = e.target.closest('[data-ti]');
+  if (chip) {
+    prac.idx = Number(chip.dataset.ti);
+    prac.results = null;
+    renderPractice();
+  }
+});
+
+/* init */
+renderCourses();
+renderLessons();
+updateHero();
+renderQuizPills();
+refreshQuizMode();
+updateMusicUI();
+
+/* самопроверка (используется при сборке) */
+async function selfTest() {
+  const report = { quiz: [], tasks: [], courses: COURSES.map(c => ({ key: c.key, lessons: c.lessons.length })), music: MUSIC.length };
+  for (const key of Object.keys(QUIZ)) {
+    QUIZ[key].forEach((q, i) => {
+      const correct = q.a.filter((_, j) => j === q.c).length;
+      report.quiz.push({ key, i, ok: correct === 1 && q.a.length >= 2 && !!q.why });
+    });
+  }
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-same-origin');
+  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1100px;height:800px;border:0';
+  document.body.appendChild(frame);
+  for (const key of Object.keys(TASKS)) {
+    for (const t of TASKS[key]) {
+      let res;
+      try { writeDoc(frame, t.solution); res = runChecks(t, t.solution, frame); }
+      catch (e) { res = t.checks.map(c => ({ label: c.label, ok: false, err: String(e) })); }
+      // пустой стартовый код не должен проходить задание
+      let starterPass = true;
+      try { writeDoc(frame, t.starter); starterPass = runChecks(t, t.starter, frame).every(r => r.ok); } catch (e) { starterPass = false; }
+      report.tasks.push({ id: t.id, ok: res.every(r => r.ok) && !starterPass, failed: res.filter(r => !r.ok).map(r => r.label), starterPass });
+    }
+  }
+  frame.remove();
+  return report;
+}
+window.__app = { selfTest, COURSES, QUIZ, TASKS, MUSIC, state, audio, openLesson, closePlayer, switchView, toggleMusic, switchQuizCourse, startTheory, renderPractice, goTask };
+})();
+</script>
+</body>
+</html>
